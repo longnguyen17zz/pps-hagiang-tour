@@ -306,24 +306,6 @@ class CmsReviewTests extends CmsContentTestBase {
 
 	// Helpers
 
-	interface Steps {
-
-		void run() throws Exception;
-
-	}
-
-	/** Runs the steps in another person's session. */
-	private void as(Cookie person, Steps steps) throws Exception {
-		Cookie before = editor;
-		editor = person;
-		try {
-			steps.run();
-		}
-		finally {
-			editor = before;
-		}
-	}
-
 	private MvcResult asPublisher(UUID id, String action, String... fields) throws Exception {
 		MvcResult[] result = new MvcResult[1];
 		as(publisher, () -> result[0] = send("/cms/reviews/" + id + "/" + action, fields).andExpect(status().is3xxRedirection())

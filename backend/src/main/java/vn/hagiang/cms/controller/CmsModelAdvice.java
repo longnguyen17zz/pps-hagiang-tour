@@ -6,7 +6,8 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 
 import vn.hagiang.cms.domain.CmsPrincipal;
 
-@ControllerAdvice(basePackages = { "vn.hagiang.cms.controller", "vn.hagiang.content.controller", "vn.hagiang.region.controller" })
+@ControllerAdvice(basePackages = { "vn.hagiang.cms.controller", "vn.hagiang.content.controller", "vn.hagiang.media.controller",
+		"vn.hagiang.region.controller" })
 class CmsModelAdvice {
 
 	/** The signed-in user, for the menu in every template. */

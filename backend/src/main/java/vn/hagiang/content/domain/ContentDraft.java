@@ -49,6 +49,9 @@ public class ContentDraft {
 
 	public List<UUID> sourceIds = new ArrayList<>();
 
+	/** In the order they are shown; the first is the main photo. */
+	public List<Photo> photos = new ArrayList<>();
+
 	/** REGION, PLACE and SERVICE. */
 	public UUID regionId;
 
@@ -125,6 +128,29 @@ public class ContentDraft {
 
 		boolean blank() {
 			return Stream.of(questionVi, answerVi, questionEn, answerEn).allMatch(Objects::isNull);
+		}
+
+	}
+
+	@JsonInclude(JsonInclude.Include.NON_EMPTY)
+	@JsonIgnoreProperties(ignoreUnknown = true)
+	public static class Photo {
+
+		public UUID mediaId;
+
+		public String altVi;
+
+		public String altEn;
+
+		public String captionVi;
+
+		public String captionEn;
+
+		/** Shown with a label saying the photo is not of the place itself. */
+		public boolean illustrative;
+
+		boolean blank() {
+			return Stream.of(mediaId, altVi, altEn, captionVi, captionEn).allMatch(Objects::isNull);
 		}
 
 	}
@@ -311,6 +337,7 @@ public class ContentDraft {
 		en = en == null ? new Text() : en;
 		sections.removeIf(s -> s == null || s.blank());
 		faqs.removeIf(f -> f == null || f.blank());
+		photos.removeIf(p -> p == null || p.blank());
 		sourceIds = new ArrayList<>(sourceIds.stream().filter(Objects::nonNull).distinct().toList());
 		boolean located = kind == Kind.PLACE || kind == Kind.SERVICE;
 		if (!located) {

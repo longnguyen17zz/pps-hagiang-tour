@@ -7,6 +7,7 @@
 </head>
 <body>
   <h1 th:text="${status == 404 ? 'Không tìm thấy trang' : 'Có lỗi xảy ra'}">Có lỗi xảy ra</h1>
+  <p th:if="${status == 413}">File quá nặng. Ảnh tối đa 15 MB, file tuyến đường tối đa 1 MB.</p>
   <p>Hãy quay lại trang trước và thử lần nữa.</p>
 </body>
 </html>

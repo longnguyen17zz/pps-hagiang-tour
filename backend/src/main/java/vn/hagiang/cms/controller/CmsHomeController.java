@@ -11,11 +11,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 @Controller
 class CmsHomeController {
 
-	@GetMapping("/cms")
-	String home() {
-		return "cms/home";
-	}
-
 	@GetMapping("/cms/login")
 	String login() {
 		return "cms/login";

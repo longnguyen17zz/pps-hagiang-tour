@@ -114,6 +114,13 @@
     <template><div th:replace="~{cms/rows :: section('x', ${blank.section})}"></div></template>
     <button type="button" class="plain" data-act="add">Thêm mục</button>
 
+    <h2>Ảnh</h2>
+    <p class="hint">Ảnh đầu tiên là ảnh chính. Ảnh chưa có trong thư viện thì <a th:href="@{/cms/media/new}" target="_blank" rel="noopener">tải lên ở tab mới</a> trước.</p>
+    <div data-list="photos"><th:block th:each="x, i : ${draft.photos}">
+      <div th:replace="~{cms/rows :: photo(${'photos[' + i.index + ']'}, ${x})}"></div></th:block></div>
+    <template><div th:replace="~{cms/rows :: photo('x', ${blank.photo})}"></div></template>
+    <button type="button" class="plain" data-act="add">Thêm ảnh</button>
+
     <h2>Hỏi đáp</h2>
     <div data-list="faqs"><th:block th:each="f, i : ${draft.faqs}">
       <div th:replace="~{cms/rows :: faq(${'faqs[' + i.index + ']'}, ${f})}"></div></th:block></div>
@@ -141,7 +148,7 @@
     <div class="actions" th:if="${editable}">
       <form method="post" enctype="multipart/form-data" th:action="@{/cms/content/{id}/route(id=${item.id})}">
         <input type="hidden" name="version" th:value="${version}">
-        <label>File GeoJSON, tối đa 1 MB <input type="file" name="file" accept=".geojson,.json" required></label>
+        <label>File GeoJSON, tối đa 1 MB <input type="file" name="file" accept=".geojson,.json" data-max="1048576" required></label>
         <button class="plain">Tải lên</button></form>
       <form method="post" th:if="${draft.itinerary.path != null}" th:action="@{/cms/content/{id}/route/remove(id=${item.id})}"
             data-confirm="Bỏ tuyến đường này?">
@@ -149,6 +156,11 @@
     </div>
     <p class="hint">Lưu bản nháp trước khi tải tuyến đường, vì trang sẽ mở lại.</p>
   </th:block>
+  <dialog id="photo-picker" aria-label="Chọn ảnh">
+    <div class="actions"><label>Tìm theo tác giả, giấy phép hoặc mô tả <input type="search"></label>
+      <button type="button" class="plain" data-act="close">Đóng</button></div>
+    <div data-results></div>
+  </dialog>
   <script th:src="@{/cms/assets/cms.js}" defer></script>
 </section>
 </body>

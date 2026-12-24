@@ -22,6 +22,21 @@
   <p th:replace="~{cms/fields :: rowtools}"></p>
 </div>
 
+<div class="row" data-row th:fragment="photo(p,x)">
+  <input type="hidden" th:name="${p + '.mediaId'}" data-name="mediaId" th:value="${x.mediaId}">
+  <img class="thumb" alt="Ảnh đã chọn" th:src="${x.mediaId == null ? null : '/cms/media/' + x.mediaId + '/file?thumb=true'}" th:hidden="${x.mediaId == null}">
+  <p><button type="button" class="plain" data-act="pick">Chọn ảnh</button></p>
+  <div class="pair">
+    <label th:replace="~{cms/fields :: input('Mô tả ảnh cho người không xem được (Việt)', ${p}, 'altVi', ${x.altVi}, 'text')}"></label>
+    <label th:replace="~{cms/fields :: input('Mô tả ảnh cho người không xem được (Anh)', ${p}, 'altEn', ${x.altEn}, 'text')}"></label>
+    <label th:replace="~{cms/fields :: input('Chú thích (Việt)', ${p}, 'captionVi', ${x.captionVi}, 'text')}"></label>
+    <label th:replace="~{cms/fields :: input('Chú thích (Anh)', ${p}, 'captionEn', ${x.captionEn}, 'text')}"></label>
+  </div>
+  <label class="check"><input type="checkbox" th:name="${p + '.illustrative'}" data-name="illustrative" value="true" th:checked="${x.illustrative}">
+    <span>Ảnh minh họa, không chụp đúng nơi này</span></label>
+  <p th:replace="~{cms/fields :: rowtools}"></p>
+</div>
+
 <div class="row" data-row th:fragment="source(p,id)">
   <label th:replace="~{cms/fields :: pick('Nguồn', ${p}, '', ${id}, ${sourceOptions})}"></label>
   <p th:replace="~{cms/fields :: rowtools}"></p>

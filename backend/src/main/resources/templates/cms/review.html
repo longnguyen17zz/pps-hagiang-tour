@@ -13,7 +13,7 @@
   </div>
   <h2>Bảng kiểm</h2>
   <ul class="warning" th:unless="${missing.isEmpty()}"><li th:each="m : ${missing}" th:text="${m}">Thiếu nguồn</li></ul>
-  <p th:if="${missing.isEmpty()}">Đủ nguồn, ngày kiểm tra và ngôn ngữ hiển thị.</p>
+  <p th:if="${missing.isEmpty()}">Đủ nguồn, ngày kiểm tra, ngôn ngữ hiển thị và quyền ảnh.</p>
   <dl>
     <dt>Ngày kiểm tra</dt><dd th:text="${draft.checkedAt == null ? 'Chưa có' : #temporals.format(draft.checkedAt, 'dd/MM/yyyy')}">Ngày</dd>
     <dt>Ngôn ngữ sẽ hiển thị</dt><dd th:text="${(draft.vi.ready ? 'Tiếng Việt ' : '') + (draft.en.ready ? 'Tiếng Anh' : '') ?: 'Chưa có'}">Việt</dd>

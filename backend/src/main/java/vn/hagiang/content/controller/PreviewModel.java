@@ -16,6 +16,7 @@ import vn.hagiang.content.dto.Option;
 import vn.hagiang.content.service.ContentService;
 import vn.hagiang.content.service.MarkdownRenderer;
 import vn.hagiang.content.service.SourceService;
+import vn.hagiang.media.dto.MediaRow;
 import vn.hagiang.region.dto.RegionRow;
 import vn.hagiang.region.service.RegionService;
 
@@ -51,6 +52,9 @@ class PreviewModel {
 		model.addAttribute("body", markdown.toHtml(text.body));
 		model.addAttribute("sections", sections);
 		model.addAttribute("faqs", faqs);
+		Map<UUID, MediaRow> media = contents.photos(draft);
+		model.addAttribute("media", media);
+		model.addAttribute("photos", draft.photos.stream().filter(p -> media.containsKey(p.mediaId)).toList());
 		model.addAttribute("draft", draft);
 		// Type and title only: collectedBy is a person's name (UC-17 A1).
 		model.addAttribute("sources", sources.get(draft.sourceIds).stream()

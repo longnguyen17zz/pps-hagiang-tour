@@ -41,3 +41,4 @@ D-01 đến D-08 theo brief triển khai. Từ D-09 theo trao đổi với PO ng
 | BQ-07 | Tên, logo, màu và phong cách thiết kế? | PO | HG-03 | |
 | BQ-08 | RPO 24 giờ và RTO 4 giờ có phù hợp không? | PO | HG-11 | |
 | BQ-09 | KPI tháng 1, 2, 3? | PO | HG-12 | Danh sách chỉ số trong [BRD](BRD.md) |
+| BQ-20 | Giới hạn ảnh tải lên và số ngày nhắc trước khi hết quyền? | PO | Không chặn | Đang chạy theo đề xuất: JPEG và PNG, tối đa 15 MB và 50 triệu điểm ảnh, nhắc trước 30 ngày. Dung lượng và số ngày đổi được trong `application.yml` |

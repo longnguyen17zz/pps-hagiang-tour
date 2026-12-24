@@ -44,7 +44,7 @@ class CmsSecurityConfig {
 				.requestMatchers("/cms/users/**").hasRole("ADMIN")
 				.requestMatchers("/cms/audit/**").hasAnyRole("ADMIN", "PUBLISHER")
 				.requestMatchers("/cms/reviews/**").hasRole("PUBLISHER")
-				.requestMatchers("/cms/content/**", "/cms/sources/**", "/cms/regions/**").hasAnyRole("EDITOR", "PUBLISHER")
+				.requestMatchers("/cms/content/**", "/cms/sources/**", "/cms/regions/**", "/cms/media/**").hasAnyRole("EDITOR", "PUBLISHER")
 				.anyRequest().authenticated())
 			.authenticationProvider(new CmsAuthenticationProvider(logins))
 			.formLogin(form -> form.loginPage("/cms/login").usernameParameter("email").defaultSuccessUrl("/cms", true)

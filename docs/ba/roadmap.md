@@ -12,7 +12,7 @@ Mã `HG-xx` là mã tạm. Cần file WBS gốc để đối chiếu với mã T
 | HG-05b | G4/G5 | CMS: soạn nội dung, nguồn, khu vực, làng, xóa và lưu trữ | HG-05a |
 | HG-05c | G4/G5 | CMS: duyệt, publish, unpublish, khôi phục phiên bản | HG-05b |
 | HG-06 | G4/G5 | Media: tải lên, quyền sử dụng, đồng ý, hết hạn | HG-04 |
-| HG-07 | G4/G5 | API công khai, cache và xóa cache khi publish, unpublish (UC-40) | HG-04 |
+| HG-07 | G4/G5 | API công khai, cache và xóa cache khi publish, unpublish (UC-40), ẩn ảnh hết quyền hoặc thiếu đồng ý (D-20) | HG-04 |
 | HG-08 | G4/G5 | Nhập CSV từ Phòng Data | HG-04 |
 | HG-09 | G4/G5 | Trang web EN/VI, E2E Playwright trên DB tạo mới mỗi lần chạy | HG-03, HG-07 |
 | HG-10 | G4/G5 | Bản đồ (T26) | ADR-0002, tài khoản map nếu cần |
