@@ -29,11 +29,12 @@ Người đi Hà Giang tự lập được kế hoạch chuyến đi từ một 
 
 | Phân hệ | Nội dung | Ưu tiên | Mã SRS |
 |---|---|---|---|
+| Khu vực | Trang tổng hợp cho từng khu vực, hỏi đáp | P0 | FR-REGION |
 | Địa điểm | Danh sách, bộ lọc, chi tiết | P0 | FR-PLACE |
 | Lịch trình | Theo ngày, điểm dừng, quãng đường | P0 | FR-ITIN |
 | Bản đồ | Điểm, tuyến, danh sách dự phòng | P0 | FR-MAP |
-| Dịch vụ tham khảo | Danh bạ, khách tự liên hệ | P0 | FR-SVC |
-| Cẩm nang | Bài viết theo chủ đề | P0 | FR-GUIDE |
+| Dịch vụ tham khảo | Danh bạ có bản đồ, xe khách, khách tự liên hệ | P0 | FR-SVC |
+| Cẩm nang | Bài viết theo chủ đề, bảng theo tháng | P0 | FR-GUIDE |
 | Nền web | Song ngữ, SEO, đo lường có đồng ý | P0 | FR-WEB |
 | CMS | Soạn, duyệt, publish, nhật ký, media, nhập CSV | P0 | FR-CMS |
 | Tài khoản khách | Lưu và chia sẻ lộ trình | P1 | FR-ACC |

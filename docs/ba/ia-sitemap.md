@@ -7,14 +7,17 @@
 | Màn hình | Tiếng Anh | Tiếng Việt |
 |---|---|---|
 | Trang chủ | `/en` | `/vi` |
+| Khu vực | `/en/regions/{slug}` | `/vi/khu-vuc/{slug}` |
 | Danh sách địa điểm | `/en/places` | `/vi/dia-diem` |
 | Chi tiết địa điểm | `/en/places/{slug}` | `/vi/dia-diem/{slug}` |
 | Danh sách lịch trình | `/en/itineraries` | `/vi/lich-trinh` |
 | Chi tiết lịch trình | `/en/itineraries/{slug}` | `/vi/lich-trinh/{slug}` |
 | Bản đồ | `/en/map` | `/vi/ban-do` |
 | Dịch vụ tham khảo | `/en/services` | `/vi/dich-vu` |
+| Xe khách đến Hà Giang | `/en/transport` | `/vi/xe-khach` |
 | Cẩm nang | `/en/guides`, `/en/guides/{slug}` | `/vi/cam-nang`, `/vi/cam-nang/{slug}` |
 | Giới thiệu, nguồn dữ liệu, quyền riêng tư, liên hệ | `/en/about`, ... | `/vi/gioi-thieu`, ... |
+| Nguồn ảnh | `/en/photo-credits` | `/vi/nguon-anh` |
 | P1: lộ trình của tôi, liên kết chia sẻ | `/en/my-trips`, `/en/s/{token}` | `/vi/lo-trinh-cua-toi`, `/vi/s/{token}` |
 
 Menu chính: Địa điểm, Lịch trình, Bản đồ, Cẩm nang, Dịch vụ.

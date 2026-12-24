@@ -31,11 +31,12 @@ flowchart LR
 
 | Endpoint | Tham số |
 |---|---|
-| `GET /api/v1/regions` | locale |
+| `GET /api/v1/regions`, `/regions/{slug}` | locale |
 | `GET /api/v1/places`, `/places/{slug}` | locale, region, category, page |
 | `GET /api/v1/itineraries`, `/itineraries/{slug}` | locale, days |
 | `GET /api/v1/map/features` | bbox, locale (GeoJSON) |
-| `GET /api/v1/services` | locale, region, category |
+| `GET /api/v1/services` | locale, region, locality, category, subtype |
+| `GET /api/v1/transport-routes` | locale, origin, destination |
 | `GET /api/v1/guides`, `/guides/{slug}` | locale, topic |
 | `GET /api/v1/sitemap-entries` | |
 

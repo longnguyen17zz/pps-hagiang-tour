@@ -20,16 +20,16 @@ D-01 đến D-08 theo brief triển khai. Từ D-09 theo trao đổi với PO ng
 | D-10 | Duyệt một bước theo quyền, cùng cách với `pps-education`: gửi duyệt, rồi duyệt hoặc từ chối kèm lý do; từ chối thì về nháp; duyệt được theo lô. Người có quyền duyệt được duyệt cả bài mình soạn, nhật ký ghi rõ người gửi và người duyệt (từ BQ-02) |
 | D-11 | Phạm vi khu vực chỉ gồm Hà Giang, dọc cung Loop: TP Hà Giang, Quản Bạ, Yên Minh, Lũng Cú, Đồng Văn, Mèo Vạc, Du Già (từ BQ-04) |
 | D-12 | Tạm thời chưa đặt hạn kiểm tra lại. `check_due_at` để trống được, quá hạn chỉ nhắc, không tự gỡ bài (từ BQ-10) |
+| D-13 | Có trang riêng cho từng khu vực, thời gian tham quan và mẹo ở địa điểm, bữa ăn và nơi nghỉ đêm theo ngày, bảng theo tháng, hỏi đáp (từ BQ-11) |
+| D-14 | Đưa chợ tình Khâu Vai vào, xếp ở khu vực Mèo Vạc (từ BQ-12) |
 
 ## 2. Còn mở
 
 | Mã | Câu hỏi | Người trả lời | Chặn | Đề xuất |
 |---|---|---|---|---|
-| BQ-03 | ERD và mẫu CSV bàn giao đã khớp dữ liệu thực địa chưa? | Phòng Data | HG-04, HG-08 | |
+| BQ-03 | Duyệt [ERD](data-dictionary-erd.md) để viết migration? Mẫu CSV có khớp dữ liệu thực địa không? | PO (ERD), Phòng Data (CSV) | HG-04, HG-08 | ERD đã bổ sung theo D-13, thêm danh bạ có tọa độ và tuyến xe khách tham khảo |
 | BQ-05 | Dùng nguồn tile bản đồ nào? | PO | HG-10 | OpenFreeMap khi phát triển, thử PMTiles cho production, xem [ADR-0002](../adr/0002-map.md) |
 | BQ-06 | Sáu câu hỏi pháp lý trong [charter](charter.md) | Luật sư | HG-10, HG-14 | |
 | BQ-07 | Tên, logo, màu và phong cách thiết kế? | PO | HG-03 | |
 | BQ-08 | RPO 24 giờ và RTO 4 giờ có phù hợp không? | PO | HG-11 | |
 | BQ-09 | KPI tháng 1, 2, 3? | PO | HG-12 | Danh sách chỉ số trong [BRD](BRD.md) |
-| BQ-11 | Có thêm trang khu vực và các trường gợi ý cho người đi không? Gồm: trang cho từng khu vực (đi đâu, ăn gì, đi lại), thời gian tham quan và mẹo ở địa điểm, bữa ăn và nơi nghỉ đêm theo ngày ở lịch trình, bảng theo tháng, hỏi đáp | PO | HG-03, HG-04 | Có. Vẫn là thông tin, nhưng thêm việc cho Phòng Data |
-| BQ-12 | Chợ tình Khâu Vai nằm ngoài khung PO khoanh trên bản đồ, có đưa vào không? | PO | HG-08 | Có, xếp vào khu vực Mèo Vạc |
