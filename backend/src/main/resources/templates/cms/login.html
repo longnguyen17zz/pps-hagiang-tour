@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{cms/layout :: page('Đăng nhập', ~{::section})}">
+<body>
+<section>
+  <p class="error" role="alert" th:if="${param.error}">Email hoặc mật khẩu không đúng.</p>
+  <p class="notice" role="status" th:if="${param.logout}">Bạn đã đăng xuất.</p>
+  <p class="notice" role="status" th:if="${param.expired}">Quyền hoặc mật khẩu của bạn đã thay đổi. Hãy đăng nhập lại.</p>
+  <p class="notice" role="status" th:if="${param.password}">Đã đặt mật khẩu. Hãy đăng nhập.</p>
+  <form method="post" th:action="@{/cms/login}" class="narrow">
+    <label>Email <input type="email" name="email" autocomplete="username" required autofocus></label>
+    <label>Mật khẩu <input type="password" name="password" autocomplete="current-password" required></label>
+    <button>Đăng nhập</button>
+    <p class="hint">Sai 5 lần thì tạm khóa 15 phút. Quên mật khẩu: liên hệ ADMIN để nhận liên kết mới.</p>
+  </form>
+</section>
+</body>
+</html>

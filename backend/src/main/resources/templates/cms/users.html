@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{cms/layout :: page('Tài khoản CMS', ~{::section})}">
+<body>
+<section>
+  <p><a class="button" th:href="@{/cms/users/new}">Thêm tài khoản</a></p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Email</th><th>Vai trò</th><th>Trạng thái</th><th>Đăng nhập gần nhất</th></tr></thead>
+    <tbody>
+      <tr th:each="u : ${users}">
+        <td><a th:href="@{/cms/users/{id}(id=${u.id})}" th:text="${u.email}">email</a></td>
+        <td th:text="${#strings.listJoin(u.roles, ', ')}">EDITOR</td>
+        <td th:text="${!u.active ? 'Đã khóa' : (u.passwordSet ? 'Hoạt động' : 'Chưa đặt mật khẩu')}">Hoạt động</td>
+        <td th:text="${u.lastLogin == null ? 'Chưa có' : #temporals.format(u.lastLogin, 'dd/MM/yyyy HH:mm')}">Chưa có</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+</body>
+</html>

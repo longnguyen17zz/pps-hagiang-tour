@@ -20,6 +20,14 @@ spring:
       ddl-auto: validate
   flyway:
     clean-disabled: true
+  session:
+    timeout: 8h # D-18, counted from the last request
+
+cms:
+  cookie-secure: ${CMS_COOKIE_SECURE:true}
+  # Creates the first ADMIN when none exists. Remove both once that person has signed in.
+  bootstrap-admin-email: ${CMS_BOOTSTRAP_ADMIN_EMAIL:}
+  bootstrap-admin-password: ${CMS_BOOTSTRAP_ADMIN_PASSWORD:}
 
 server:
   error:

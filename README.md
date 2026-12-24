@@ -25,16 +25,19 @@ docker compose up -d --build
 | Địa chỉ | |
 |---|---|
 | http://localhost:3000 | Web |
+| http://localhost:8080/cms | CMS nội bộ |
 | http://localhost:8080/actuator/health | Trạng thái backend |
 | http://localhost:8080/swagger-ui.html | Tài liệu API (chỉ khi `API_DOCS_ENABLED=true`) |
 | `localhost:5433` | PostgreSQL (đổi bằng `DB_HOST_PORT`) |
+
+Tài khoản CMS đầu tiên: điền `CMS_BOOTSTRAP_ADMIN_EMAIL` và `CMS_BOOTSTRAP_ADMIN_PASSWORD` trong `.env` rồi chạy lại `docker compose up -d`. Đăng nhập được rồi thì xóa hai dòng đó. Các tài khoản sau tạo trong CMS.
 
 Khi sửa code, chỉ cần chạy phần nền bằng Docker rồi chạy service tương ứng:
 
 ```bash
 docker compose up -d db redis
 cd frontend && npm ci && npm run dev
-cd backend && DB_PASSWORD=... REDIS_PASSWORD=... ./mvnw spring-boot:run
+cd backend && DB_PASSWORD=... REDIS_PASSWORD=... CMS_COOKIE_SECURE=false ./mvnw spring-boot:run
 ```
 
 `docker compose down` dừng môi trường và giữ dữ liệu. Thêm `-v` sẽ **xóa** DB dev.

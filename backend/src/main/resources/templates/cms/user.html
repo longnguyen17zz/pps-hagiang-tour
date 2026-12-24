@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{cms/layout :: page('Tài khoản', ~{::section})}">
+<body>
+<section>
+  <p class="error" role="alert" th:if="${error}" th:text="${error}">Lỗi</p>
+  <p class="notice" role="status" th:if="${notice}" th:text="${notice}">Đã lưu</p>
+  <div class="notice" role="status" th:if="${link}">
+    <p>Gửi liên kết này cho người dùng. Chỉ hiện một lần, dùng một lần, hết hạn sau 24 giờ.</p>
+    <code th:text="${link}">link</code>
+  </div>
+  <h2 th:text="${user.email}">email</h2>
+  <form method="post" th:action="@{/cms/users/{id}(id=${user.id})}" class="narrow">
+    <fieldset>
+      <legend>Vai trò</legend>
+      <label class="check" th:each="r : ${allRoles}">
+        <input type="checkbox" name="roles" th:value="${r}" th:checked="${user.roles.contains(r)}">
+        <span th:text="${r}">EDITOR</span></label>
+    </fieldset>
+    <label class="check"><input type="checkbox" name="active" value="true" th:checked="${user.active}">
+      <span>Cho phép đăng nhập</span></label>
+    <button>Lưu</button>
+    <p class="hint">Thay đổi có hiệu lực ngay, người dùng phải đăng nhập lại.</p>
+  </form>
+  <form method="post" th:action="@{/cms/users/{id}/password-link(id=${user.id})}" th:if="${user.active}">
+    <button class="plain">Tạo liên kết đặt mật khẩu mới</button>
+  </form>
+</section>
+</body>
+</html>
