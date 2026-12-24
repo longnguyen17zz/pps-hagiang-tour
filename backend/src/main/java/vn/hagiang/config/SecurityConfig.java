@@ -1,0 +1,25 @@
+package vn.hagiang.config;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+
+@Configuration(proxyBeanMethods = false)
+class SecurityConfig {
+
+	/** Deny by default: every new endpoint must be opened here explicitly. */
+	@Bean
+	SecurityFilterChain apiSecurity(HttpSecurity http) throws Exception {
+		http.authorizeHttpRequests(auth -> auth
+				.requestMatchers("/actuator/health/**").permitAll()
+				// springdoc is switched off unless API_DOCS_ENABLED=true (dev only).
+				.requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+				.anyRequest().authenticated())
+			.exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)));
+		return http.build();
+	}
+
+}
