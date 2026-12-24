@@ -19,7 +19,7 @@ flowchart LR
 ## Đã dựng
 
 - Backend Spring Boot 4.2, Java 21, chạy UTC. Mặc định từ chối mọi endpoint, chỉ mở health check. Lỗi không trả chi tiết nội bộ.
-- Flyway quản lý schema, `V1` bật PostGIS. Hibernate chỉ đối chiếu schema.
+- Flyway quản lý schema: `V1` bật PostGIS, `V2` tạo bảng nội dung, nguồn, media, duyệt, tài khoản CMS và nhật ký. Hibernate chỉ đối chiếu schema.
 - Frontend Next.js 16 với một trang tạm, đặt `noindex` đến khi go-live.
 - Docker Compose cho dev; CI chạy test backend trên PostGIS và Redis thật.
 

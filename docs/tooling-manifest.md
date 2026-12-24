@@ -28,3 +28,11 @@ Viết lại cho dự án, dựa trên ý tưởng từ [davila7/claude-code-tem
 |---|---|---|
 | `development-tools/code-reviewer` | `b68787aa418cc96ca5b05f46bf5e8bf11cc4c2e0` | Không có lệnh độc hại. Bỏ quyền Write, Edit; bỏ phần Python, Rust, Go; thêm Java, phạm vi dự án |
 | `security/security-auditor` | `e42e8ba19c34d5957cf25aab0a358c117716005f` | Không có lệnh độc hại, chỉ quyền đọc. Bỏ các khung SOC 2, HIPAA, PCI DSS và số liệu mẫu viết sẵn dễ khiến báo cáo bịa số |
+
+### Dùng khi làm giao diện (HG-03, HG-09)
+
+PO chỉ định [JCodesMore/ai-website-cloner-template](https://github.com/JCodesMore/ai-website-cloner-template) (MIT). Đã đọc hướng dẫn agent và `package.json` ở commit `d0aa509f43e6f73a06ec391f88f8ab4c2a8aa79c`: không thấy lệnh độc hại, không có script tự chạy khi cài. **Chưa cài.**
+
+- Dùng phần khảo sát và so sánh: bố cục, kích thước, trạng thái, mobile và desktop.
+- Không dùng phần tải chữ, ảnh, font, logo của trang nguồn. Nội dung lấy từ Phòng Data, nhận diện theo BQ-07.
+- Không dùng khung ứng dụng của họ: cần Node 24 và Next.js bản cũ hơn. Giữ `frontend/` hiện tại.

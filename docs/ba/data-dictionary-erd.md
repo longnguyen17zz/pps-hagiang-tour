@@ -1,6 +1,6 @@
 # ERD và từ điển dữ liệu
 
-**Trạng thái: DRAFT, chờ PO và Phòng Data duyệt.** Migration `V2` chỉ được viết sau khi tài liệu này được duyệt.
+**Trạng thái: ERD đã được PO duyệt ngày 2026-12-24 (D-15).** Phần mẫu CSV ở cuối vẫn là DRAFT, chờ Phòng Data ([BQ-03](decisions.md)).
 
 ## Trang nào lấy dữ liệu từ đâu
 
@@ -57,7 +57,9 @@ erDiagram
 
 - Khóa chính là UUID và không đổi, để hệ thống ở giai đoạn sau dùng chung ID.
 - Thời gian lưu UTC (`timestamptz`), hiển thị theo giờ Việt Nam.
-- Tọa độ dùng WGS84 (SRID 4326).
+- Tọa độ dùng WGS84 (SRID 4326), kiểu `geography` nên khoảng cách tính bằng mét.
+- Bảng con của từng loại nội dung và `translation` có thêm cột kỹ thuật `kind`, để khóa ngoại bảo đảm dòng đó gắn đúng loại nội dung.
+- Bảng tài khoản khách (P1) được tạo ở HG-15.
 - Giá là số nguyên VND, chỉ để tham khảo, hiển thị kèm ngày kiểm tra của nội dung.
 - Mọi chữ hiển thị đều có bản tiếng Việt và tiếng Anh: đoạn văn nằm ở `translation` và `content_section`, ghi chú ngắn dùng cặp cột `_vi`, `_en`.
 

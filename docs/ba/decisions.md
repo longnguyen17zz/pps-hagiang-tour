@@ -22,12 +22,13 @@ D-01 đến D-08 theo brief triển khai. Từ D-09 theo trao đổi với PO ng
 | D-12 | Tạm thời chưa đặt hạn kiểm tra lại. `check_due_at` để trống được, quá hạn chỉ nhắc, không tự gỡ bài (từ BQ-10) |
 | D-13 | Có trang riêng cho từng khu vực, thời gian tham quan và mẹo ở địa điểm, bữa ăn và nơi nghỉ đêm theo ngày, bảng theo tháng, hỏi đáp (từ BQ-11) |
 | D-14 | Đưa chợ tình Khâu Vai vào, xếp ở khu vực Mèo Vạc (từ BQ-12) |
+| D-15 | Duyệt [ERD](data-dictionary-erd.md), gồm danh bạ có tọa độ và tuyến xe khách tham khảo (từ BQ-03) |
 
 ## 2. Còn mở
 
 | Mã | Câu hỏi | Người trả lời | Chặn | Đề xuất |
 |---|---|---|---|---|
-| BQ-03 | Duyệt [ERD](data-dictionary-erd.md) để viết migration? Mẫu CSV có khớp dữ liệu thực địa không? | PO (ERD), Phòng Data (CSV) | HG-04, HG-08 | ERD đã bổ sung theo D-13, thêm danh bạ có tọa độ và tuyến xe khách tham khảo |
+| BQ-03 | Mẫu CSV có khớp dữ liệu thực địa không? Danh sách giá trị cho độ khó của lịch trình và loại xe khách? | Phòng Data | HG-08 | |
 | BQ-05 | Dùng nguồn tile bản đồ nào? | PO | HG-10 | OpenFreeMap khi phát triển, thử PMTiles cho production, xem [ADR-0002](../adr/0002-map.md) |
 | BQ-06 | Sáu câu hỏi pháp lý trong [charter](charter.md) | Luật sư | HG-10, HG-14 | |
 | BQ-07 | Tên, logo, màu và phong cách thiết kế? | PO | HG-03 | |
