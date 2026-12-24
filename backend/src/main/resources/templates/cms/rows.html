@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div class="row" data-row th:fragment="section(p,s)">
+  <label th:replace="~{cms/fields :: pick('Loại', ${p}, 'key', ${s.key}, ${sectionKeys})}"></label>
+  <div class="pair">
+    <label th:replace="~{cms/fields :: input('Tiêu đề (Việt)', ${p}, 'headingVi', ${s.headingVi}, 'text')}"></label>
+    <label th:replace="~{cms/fields :: input('Tiêu đề (Anh)', ${p}, 'headingEn', ${s.headingEn}, 'text')}"></label>
+    <label th:replace="~{cms/fields :: area('Nội dung (Việt)', ${p}, 'bodyVi', ${s.bodyVi}, 3)}"></label>
+    <label th:replace="~{cms/fields :: area('Nội dung (Anh)', ${p}, 'bodyEn', ${s.bodyEn}, 3)}"></label>
+  </div>
+  <p th:replace="~{cms/fields :: rowtools}"></p>
+</div>
+
+<div class="row" data-row th:fragment="faq(p,f)">
+  <div class="pair">
+    <label th:replace="~{cms/fields :: input('Câu hỏi (Việt)', ${p}, 'questionVi', ${f.questionVi}, 'text')}"></label>
+    <label th:replace="~{cms/fields :: input('Câu hỏi (Anh)', ${p}, 'questionEn', ${f.questionEn}, 'text')}"></label>
+    <label th:replace="~{cms/fields :: area('Trả lời (Việt)', ${p}, 'answerVi', ${f.answerVi}, 3)}"></label>
+    <label th:replace="~{cms/fields :: area('Trả lời (Anh)', ${p}, 'answerEn', ${f.answerEn}, 3)}"></label>
+  </div>
+  <p th:replace="~{cms/fields :: rowtools}"></p>
+</div>
+
+<div class="row" data-row th:fragment="source(p,id)">
+  <label th:replace="~{cms/fields :: pick('Nguồn', ${p}, '', ${id}, ${sourceOptions})}"></label>
+  <p th:replace="~{cms/fields :: rowtools}"></p>
+</div>
+
+<div class="row" data-row th:fragment="stop(p,s)">
+  <div class="pair">
+    <label th:replace="~{cms/fields :: pick('Địa điểm', ${p}, 'placeId', ${s.placeId}, ${places})}"></label>
+    <label th:replace="~{cms/fields :: input('Giờ gợi ý', ${p}, 'suggestedTime', ${s.suggestedTime}, 'time')}"></label>
+    <label th:replace="~{cms/fields :: input('Ghi chú (Việt)', ${p}, 'noteVi', ${s.noteVi}, 'text')}"></label>
+    <label th:replace="~{cms/fields :: input('Ghi chú (Anh)', ${p}, 'noteEn', ${s.noteEn}, 'text')}"></label>
+    <label th:replace="~{cms/fields :: input('Km từ điểm trước', ${p}, 'legDistanceKm', ${s.legDistanceKm}, 'number')}"></label>
+    <label th:replace="~{cms/fields :: input('Phút từ điểm trước', ${p}, 'legMinutes', ${s.legMinutes}, 'number')}"></label>
+  </div>
+  <p th:replace="~{cms/fields :: rowtools}"></p>
+</div>
+
+<div class="row day" data-row th:fragment="day(p,d)">
+  <h3>Ngày <span data-number>1</span></h3>
+  <div class="pair">
+    <label th:replace="~{cms/fields :: input('Tiêu đề (Việt)', ${p}, 'titleVi', ${d.titleVi}, 'text')}"></label>
+    <label th:replace="~{cms/fields :: input('Tiêu đề (Anh)', ${p}, 'titleEn', ${d.titleEn}, 'text')}"></label>
+    <label th:replace="~{cms/fields :: area('Tóm tắt (Việt)', ${p}, 'summaryVi', ${d.summaryVi}, 2)}"></label>
+    <label th:replace="~{cms/fields :: area('Tóm tắt (Anh)', ${p}, 'summaryEn', ${d.summaryEn}, 2)}"></label>
+    <label th:replace="~{cms/fields :: input('Km trong ngày', ${p}, 'distanceKm', ${d.distanceKm}, 'number')}"></label>
+    <label th:replace="~{cms/fields :: input('Phút đi đường', ${p}, 'travelMinutes', ${d.travelMinutes}, 'number')}"></label>
+    <label th:replace="~{cms/fields :: pick('Nghỉ đêm ở', ${p}, 'overnightRegionId', ${d.overnightRegionId}, ${regions})}"></label>
+    <fieldset><legend>Bữa ăn</legend>
+      <label class="check" th:each="m : ${meals}">
+        <input type="checkbox" th:name="${p + '.meals'}" data-name="meals" th:value="${m.id}"
+               th:checked="${#strings.contains(d.meals.toString(), m.id)}"> <span th:text="${m.label}">Sáng</span></label>
+    </fieldset>
+  </div>
+  <h4>Điểm dừng</h4>
+  <div data-list="stops"><th:block th:each="s, j : ${d.stops}">
+    <div th:replace="~{cms/rows :: stop(${p + '.stops[' + j.index + ']'}, ${s})}"></div></th:block></div>
+  <template><div th:replace="~{cms/rows :: stop('x', ${blank.stop})}"></div></template>
+  <button type="button" class="plain" data-act="add">Thêm điểm dừng</button>
+  <p th:replace="~{cms/fields :: rowtools}"></p>
+</div>
+
+<div class="row" data-row th:fragment="route(p,r)">
+  <div class="pair">
+    <label th:replace="~{cms/fields :: input('Nơi đi (Việt)', ${p}, 'originVi', ${r.originVi}, 'text')}"></label>
+    <label th:replace="~{cms/fields :: input('Nơi đi (Anh)', ${p}, 'originEn', ${r.originEn}, 'text')}"></label>
+    <label th:replace="~{cms/fields :: input('Nơi đến (Việt)', ${p}, 'destinationVi', ${r.destinationVi}, 'text')}"></label>
+    <label th:replace="~{cms/fields :: input('Nơi đến (Anh)', ${p}, 'destinationEn', ${r.destinationEn}, 'text')}"></label>
+    <label th:replace="~{cms/fields :: input('Loại xe', ${p}, 'vehicleType', ${r.vehicleType}, 'text')}"></label>
+    <label th:replace="~{cms/fields :: input('Giờ chạy tham khảo, ví dụ 07:00, 13:30', ${p}, 'departureTimes', ${r.departureTimes}, 'text')}"></label>
+    <label th:replace="~{cms/fields :: input('Thời gian đi ít nhất (phút)', ${p}, 'durationMin', ${r.durationMin}, 'number')}"></label>
+    <label th:replace="~{cms/fields :: input('Thời gian đi nhiều nhất (phút)', ${p}, 'durationMax', ${r.durationMax}, 'number')}"></label>
+    <label th:replace="~{cms/fields :: input('Giá vé thấp nhất (đồng)', ${p}, 'priceMin', ${r.priceMin}, 'number')}"></label>
+    <label th:replace="~{cms/fields :: input('Giá vé cao nhất (đồng)', ${p}, 'priceMax', ${r.priceMax}, 'number')}"></label>
+    <label th:replace="~{cms/fields :: area('Điểm đón (Việt)', ${p}, 'pickupNoteVi', ${r.pickupNoteVi}, 2)}"></label>
+    <label th:replace="~{cms/fields :: area('Điểm đón (Anh)', ${p}, 'pickupNoteEn', ${r.pickupNoteEn}, 2)}"></label>
+  </div>
+  <p th:replace="~{cms/fields :: rowtools}"></p>
+</div>
+</body>
+</html>

@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{cms/layout :: page('Khu vực và làng', ~{::section})}">
+<body>
+<section>
+  <div class="scroll"><table>
+    <thead><tr><th>Khu vực</th><th>Vị trí</th><th>Bài giới thiệu</th></tr></thead>
+    <tbody><tr th:each="r : ${regions}">
+      <td><a th:href="@{/cms/regions/{id}(id=${r.id})}" th:text="${r.nameVi}">Đồng Văn</a></td>
+      <td th:text="${r.lat == null ? 'Chưa có' : r.lat + ', ' + r.lng}">Chưa có</td>
+      <td><a th:if="${r.contentId}" th:href="@{/cms/content/{id}(id=${r.contentId})}" th:text="${r.article}">Bài</a><span th:unless="${r.contentId}">Chưa có</span></td>
+    </tr></tbody></table></div>
+</section>
+</body>
+</html>

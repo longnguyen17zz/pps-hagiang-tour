@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{cms/layout :: page('Gửi duyệt', ~{::section})}">
+<body>
+<section>
+  <h2 th:text="${name}">Tiêu đề</h2>
+  <div class="warning" th:unless="${missing.isEmpty()}">
+    <p>Bài còn thiếu các mục sau và sẽ không publish được cho đến khi bổ sung:</p>
+    <ul><li th:each="m : ${missing}" th:text="${m}">Thiếu nguồn</li></ul>
+  </div>
+  <p th:if="${missing.isEmpty()}">Bài đã đủ các mục bắt buộc.</p>
+  <p>Trong lúc chờ duyệt, bài không sửa được. Bạn có thể rút lại bất cứ lúc nào.</p>
+  <div class="actions">
+    <a class="button plain" th:href="@{/cms/content/{id}(id=${item.id})}">Quay lại sửa</a>
+    <form method="post" th:action="@{/cms/content/{id}/submit(id=${item.id})}">
+      <input type="hidden" name="version" th:value="${item.version}">
+      <button th:text="${missing.isEmpty() ? 'Gửi duyệt' : 'Vẫn gửi duyệt'}">Gửi duyệt</button></form>
+  </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{cms/layout :: page('Nguồn', ~{::section})}">
+<body>
+<section>
+  <div th:replace="~{cms/fields :: messages}"></div>
+  <p><a class="button" th:href="@{/cms/sources/new}">Thêm nguồn</a></p>
+  <form method="get" th:action="@{/cms/sources}" class="filters">
+    <label>Tên hoặc link <input name="q" th:value="${q}"></label><button>Tìm</button></form>
+  <p th:if="${rows.isEmpty()}">Không có nguồn nào.</p>
+  <div class="scroll" th:unless="${rows.isEmpty()}"><table>
+    <thead><tr><th>Tên</th><th>Loại</th><th>Link</th></tr></thead>
+    <tbody><tr th:each="s : ${rows}">
+      <td><a th:href="@{/cms/sources/{id}(id=${s.id})}" th:text="${s.title}">Tên</a></td>
+      <td th:text="${s.type.label()}">Loại</td><td th:text="${s.url}">Link</td></tr></tbody></table></div>
+  <nav aria-label="Phân trang">
+    <a th:if="${page > 0}" th:href="@{/cms/sources(q=${q},page=${page - 1})}">Trang trước</a>
+    <a th:if="${hasNext}" th:href="@{/cms/sources(q=${q},page=${page + 1})}">Trang sau</a></nav>
+</section>
+</body>
+</html>

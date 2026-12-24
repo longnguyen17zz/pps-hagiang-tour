@@ -19,8 +19,9 @@ flowchart LR
 ## Đã dựng
 
 - Backend Spring Boot 4.2, Java 21, chạy UTC. Mặc định từ chối mọi endpoint, chỉ mở health check. Lỗi không trả chi tiết nội bộ.
-- Flyway quản lý schema: `V1` bật PostGIS, `V2` tạo bảng nội dung, nguồn, media, duyệt, tài khoản CMS và nhật ký. Hibernate chỉ đối chiếu schema.
+- Flyway quản lý schema: `V1` bật PostGIS, `V2` tạo bảng nội dung, nguồn, media, duyệt, tài khoản CMS và nhật ký, `V3` bật `unaccent` để tìm không dấu. Hibernate chỉ đối chiếu schema.
 - CMS tại `/cms` (Thymeleaf): đăng nhập, khóa khi sai nhiều lần, quản lý tài khoản, xem nhật ký. Phiên lưu ở Redis; đổi quyền, khóa hoặc đổi mật khẩu thì phiên cũ hết hiệu lực ở request kế tiếp.
+- CMS soạn nội dung: năm loại bài, nguồn, khu vực và làng, tìm và lọc, gửi duyệt và rút lại, xóa và lưu trữ. Mỗi lần lưu ghi một bản vào `content_revision`; bài đang publish thì bảng công khai không đổi cho đến khi bản sửa được duyệt. Markdown bị lọc HTML và ảnh trước khi hiển thị. Xem trước mới chỉ hiện nội dung, chưa theo giao diện trang công khai. Duyệt, publish và khôi phục làm ở HG-05c, ảnh ở HG-06.
 - Frontend Next.js 16 với một trang tạm, đặt `noindex` đến khi go-live.
 - Docker Compose cho dev; CI chạy test backend trên PostGIS và Redis thật.
 

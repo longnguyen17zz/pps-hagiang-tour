@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{cms/layout :: page(${locality.nameVi}, ~{::section})}">
+<body>
+<section>
+  <div th:replace="~{cms/fields :: messages}"></div>
+  <p>Khu vực: <a th:href="@{/cms/regions/{id}(id=${locality.regionId})}" th:text="${locality.regionName}">Đồng Văn</a></p>
+  <form method="post" class="narrow" th:action="@{/cms/regions/localities/{id}(id=${locality.id})}">
+    <label th:replace="~{cms/fields :: input('Tên tiếng Việt', '', 'nameVi', ${locality.nameVi}, 'text')}"></label>
+    <label th:replace="~{cms/fields :: input('Tên tiếng Anh', '', 'nameEn', ${locality.nameEn}, 'text')}"></label>
+    <label th:replace="~{cms/fields :: input('Vĩ độ', '', 'lat', ${locality.lat}, 'number')}"></label>
+    <label th:replace="~{cms/fields :: input('Kinh độ', '', 'lng', ${locality.lng}, 'number')}"></label>
+    <label th:replace="~{cms/fields :: input('Km trên cung Loop, tính từ TP Hà Giang', '', 'loopKm', ${locality.loopKm}, 'number')}"></label>
+    <button>Lưu</button></form>
+  <form method="post" th:action="@{/cms/regions/localities/{id}/remove(id=${locality.id})}" data-confirm="Xóa làng này?">
+    <button class="plain">Xóa làng</button></form>
+  <script th:src="@{/cms/assets/cms.js}" defer></script>
+</section>
+</body>
+</html>

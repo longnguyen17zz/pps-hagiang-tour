@@ -20,6 +20,14 @@ spring:
       ddl-auto: validate
   flyway:
     clean-disabled: true
+  mvc:
+    format: # what <input type=date> and <input type=time> send
+      date: iso
+      time: iso
+  servlet:
+    multipart:
+      max-file-size: 1MB
+      max-request-size: 2MB
   session:
     timeout: 8h # D-18, counted from the last request
 
@@ -30,6 +38,9 @@ cms:
   bootstrap-admin-password: ${CMS_BOOTSTRAP_ADMIN_PASSWORD:}
 
 server:
+  tomcat:
+    # A long itinerary sends a few thousand fields; Tomcat drops the request above its default of 1000.
+    max-parameter-count: 10000
   error:
     include-message: never
     include-stacktrace: never

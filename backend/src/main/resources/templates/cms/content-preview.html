@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{cms/layout :: page(${'Xem trước ' + (vi ? 'tiếng Việt' : 'tiếng Anh')}, ~{::section})}">
+<body>
+<section>
+  <p class="hint">Bản xem trước để kiểm tra nội dung, chưa phải giao diện cuối của trang công khai.
+    <a th:href="@{/cms/content/{id}(id=${item.id})}">Quay lại sửa</a></p>
+  <p th:if="${text.title == null}">Chưa có nội dung cho ngôn ngữ này.</p>
+  <article th:unless="${text.title == null}" th:lang="${vi ? 'vi' : 'en'}">
+    <p class="warning" th:unless="${text.ready}">Ngôn ngữ này chưa được đánh dấu sẵn sàng hiển thị.</p>
+    <h2 th:text="${text.title}">Tiêu đề</h2>
+    <p th:if="${text.summary}" th:text="${text.summary}">Tóm tắt</p>
+    <p th:if="${draft.regionId}" th:text="${regionNames.get(draft.regionId)}">Khu vực</p>
+    <p th:if="${draft.place != null and draft.place.visitMinutesMin != null}"
+       th:text="${draft.place.visitMinutesMin + (draft.place.visitMinutesMax == null ? '' : ' – ' + draft.place.visitMinutesMax) + ' phút'}">15 phút</p>
+    <dl th:if="${draft.service != null}" th:with="s=${draft.service}">
+      <dt>Tên</dt><dd th:text="${s.name}">Tên</dd>
+      <th:block th:if="${s.address}"><dt>Địa chỉ</dt><dd th:text="${s.address}">Địa chỉ</dd></th:block>
+      <th:block th:if="${s.phone}"><dt>Điện thoại</dt><dd th:text="${s.phone}">Số</dd></th:block>
+      <th:block th:if="${s.website}"><dt>Website</dt><dd th:text="${s.website}">Link</dd></th:block>
+      <th:block th:if="${s.priceMin != null or s.priceMax != null}"><dt>Giá tham khảo (đồng)</dt>
+        <dd th:text="${(s.priceMin ?: '') + ' – ' + (s.priceMax ?: '') + ' ' + s.priceUnit.label()}">Giá</dd></th:block>
+      <dt>Tình trạng</dt><dd th:text="${s.operatingStatus.label()}">Chưa xác nhận</dd>
+    </dl>
+    <div th:utext="${body}">Nội dung đã lọc</div>
+    <section th:each="d, i : ${draft.itinerary == null ? {} : draft.itinerary.days}">
+      <h3 th:text="${(vi ? 'Ngày ' : 'Day ') + i.count + ((vi ? d.titleVi : d.titleEn) == null ? '' : ': ' + (vi ? d.titleVi : d.titleEn))}">Ngày 1</h3>
+      <p th:text="${vi ? d.summaryVi : d.summaryEn}">Tóm tắt</p>
+      <p th:if="${d.distanceKm}" th:text="${d.distanceKm + ' km'}">100 km</p>
+      <ol><li th:each="s : ${d.stops}">
+        <span th:if="${s.suggestedTime}" th:text="${s.suggestedTime}">09:00</span>
+        <span th:if="${s.placeId}" th:text="${placeNames.get(s.placeId)}">Địa điểm</span>
+        <span th:text="${vi ? s.noteVi : s.noteEn}">Ghi chú</span></li></ol>
+      <p th:if="${d.overnightRegionId}" th:text="${(vi ? 'Nghỉ đêm: ' : 'Overnight: ') + regionNames.get(d.overnightRegionId)}">Nghỉ đêm</p>
+    </section>
+    <div class="scroll" th:if="${draft.service != null and !draft.service.routes.isEmpty()}"><table>
+      <thead><tr><th>Tuyến</th><th>Loại xe</th><th>Giờ chạy tham khảo</th></tr></thead>
+      <tbody><tr th:each="r : ${draft.service.routes}">
+        <td th:text="${(vi ? r.originVi : r.originEn) + ' – ' + (vi ? r.destinationVi : r.destinationEn)}">Tuyến</td>
+        <td th:text="${r.vehicleType}">Loại</td><td th:text="${r.departureTimes}">Giờ</td></tr></tbody></table></div>
+    <div class="scroll" th:if="${draft.guide != null and draft.guide.topic != null and draft.guide.topic.name() == 'SEASON'}"><table>
+      <thead><tr><th>Tháng</th><th>Nhiệt độ</th><th>Thời tiết</th><th>Nổi bật</th><th>Mức độ đông</th></tr></thead>
+      <tbody><tr th:each="m, i : ${draft.guide.months}"><td th:text="${i.count}">1</td>
+        <td th:text="${m.blank() ? 'Chưa có dữ liệu' : (m.tempMin ?: '') + ' – ' + (m.tempMax ?: '')}">10 – 20</td>
+        <td th:text="${vi ? m.weatherVi : m.weatherEn}">Thời tiết</td><td th:text="${vi ? m.highlightVi : m.highlightEn}">Nổi bật</td>
+        <td th:text="${m.crowdLevel == null ? '' : m.crowdLevel.label()}">Vắng</td></tr></tbody></table></div>
+    <section th:each="s : ${sections}">
+      <h3 th:text="${s.label + (s.heading == null ? '' : ': ' + s.heading)}">Mẹo</h3>
+      <div th:utext="${s.html}">Nội dung đã lọc</div>
+    </section>
+    <section th:unless="${faqs.isEmpty()}">
+      <h3 th:text="${vi ? 'Hỏi đáp' : 'FAQ'}">Hỏi đáp</h3>
+      <div th:each="f : ${faqs}"><strong th:text="${f.heading}">Câu hỏi</strong><div th:utext="${f.html}">Đã lọc</div></div>
+    </section>
+    <h3 th:text="${vi ? 'Nguồn' : 'Sources'}">Nguồn</h3>
+    <ul><li th:each="s : ${sources}" th:text="${s.id + ': ' + s.label}">Nguồn</li></ul>
+    <p th:text="${draft.checkedAt == null ? 'Chưa có ngày kiểm tra.' : 'Kiểm tra ngày ' + #temporals.format(draft.checkedAt, 'dd/MM/yyyy') + '. Thông tin tham khảo, có thể thay đổi.'}">Ngày</p>
+  </article>
+</section>
+</body>
+</html>
