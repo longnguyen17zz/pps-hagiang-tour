@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{cms/layout :: page('Gỡ khỏi trang công khai', ~{::section})}">
+<body>
+<section>
+  <div th:replace="~{cms/fields :: messages}"></div>
+  <h2 th:text="${name}">Tiêu đề</h2>
+  <th:block th:if="${item.status.name() == 'PUBLISHED'}">
+    <p>Trang công khai của bài sẽ báo không tìm thấy và bài chuyển vào lưu trữ. Muốn đăng lại, khôi phục một phiên bản rồi gửi duyệt.</p>
+    <p class="warning" th:if="${item.pending}">Bản sửa đang chờ duyệt sẽ bị rút khỏi hàng chờ, nội dung vẫn được giữ.</p>
+    <th:block th:unless="${usages.isEmpty()}">
+      <p>Các bài đang dùng bài này, liên kết từ đó sẽ mất:</p>
+      <ul><li th:each="u : ${usages}"><a th:href="@{/cms/content/{id}(id=${u.id})}" th:text="${u.title}">Bài</a></li></ul>
+    </th:block>
+    <form method="post" class="narrow" th:action="@{/cms/reviews/{id}/unpublish(id=${item.id})}">
+      <label>Lý do <textarea name="reason" rows="3" maxlength="2000" required></textarea></label>
+      <button>Gỡ bài</button></form>
+  </th:block>
+  <p th:unless="${item.status.name() == 'PUBLISHED'}">Bài hiện không publish.</p>
+  <p><a th:href="@{/cms/content/{id}(id=${item.id})}">Quay lại bài</a></p>
+</section>
+</body>
+</html>

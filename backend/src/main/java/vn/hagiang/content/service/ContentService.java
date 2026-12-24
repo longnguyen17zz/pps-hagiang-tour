@@ -32,6 +32,7 @@ import vn.hagiang.content.dto.ContentItem;
 import vn.hagiang.content.dto.ContentRow;
 import vn.hagiang.content.dto.Option;
 import vn.hagiang.content.dto.Usage;
+import vn.hagiang.content.dto.VersionRow;
 import vn.hagiang.content.repository.ContentRepository;
 import vn.hagiang.content.repository.ContentRepository.Revision;
 import vn.hagiang.content.repository.DraftWriter;
@@ -42,7 +43,7 @@ public class ContentService {
 
 	public static final int PAGE_SIZE = 50;
 
-	private static final String ENTITY = "content_item";
+	static final String ENTITY = "content_item";
 
 	private static final ZoneId VIETNAM = ZoneId.of("Asia/Ho_Chi_Minh");
 
@@ -80,6 +81,20 @@ public class ContentService {
 	/** What an editor sees: the latest saved version, published or not. */
 	public ContentDraft latestDraft(ContentItem item) {
 		return read(contents.latestRevision(item.id()));
+	}
+
+	/** UC-05 step 3: any saved version. */
+	public ContentDraft draftOf(ContentItem item, int version) {
+		return read(contents.findRevision(item.id(), version).orElseThrow(CmsNotFoundException::new));
+	}
+
+	public List<VersionRow> versions(ContentItem item) {
+		return contents.findVersions(item.id());
+	}
+
+	/** UC-04 A4: the reason to show the editor, if the last request was turned down. */
+	public Optional<String> rejection(ContentItem item) {
+		return item.pending() ? Optional.empty() : contents.findRejection(item.id());
 	}
 
 	/** True when a published item has edits the public cannot see yet. */
@@ -197,7 +212,7 @@ public class ContentService {
 			throw new CmsRuleException(inUse(usages));
 		}
 		if (item.everPublished()) {
-			contents.updateStatus(id, Status.ARCHIVED);
+			contents.archive(id);
 			audit.record(actor.id(), "CONTENT_ARCHIVED", ENTITY, id, Map.of("status", item.status()), Map.of("status", Status.ARCHIVED));
 			return false;
 		}
@@ -215,7 +230,7 @@ public class ContentService {
 		return "Đang được dùng ở: " + String.join(", ", usages.stream().map(Usage::title).toList()) + ".";
 	}
 
-	private ContentItem lock(UUID id) {
+	ContentItem lock(UUID id) {
 		return contents.lock(id).orElseThrow(CmsNotFoundException::new);
 	}
 
@@ -235,6 +250,12 @@ public class ContentService {
 	}
 
 	private void store(CmsPrincipal actor, ContentItem item, ContentDraft draft) {
+		int next = saveVersion(actor, item, draft);
+		audit.record(actor.id(), "CONTENT_SAVED", ENTITY, item.id(), Map.of("version", item.version()), Map.of("version", next));
+	}
+
+	/** @return the new version number */
+	int saveVersion(CmsPrincipal actor, ContentItem item, ContentDraft draft) {
 		prepare(item.id(), item.kind(), draft);
 		int next = item.version() + 1;
 		contents.updateVersion(item.id(), next);
@@ -242,10 +263,10 @@ public class ContentService {
 		if (item.status() == Status.DRAFT) {
 			write(item.id(), item.kind(), draft);
 		}
-		audit.record(actor.id(), "CONTENT_SAVED", ENTITY, item.id(), Map.of("version", item.version()), Map.of("version", next));
+		return next;
 	}
 
-	private void prepare(UUID id, Kind kind, ContentDraft draft) {
+	void prepare(UUID id, Kind kind, ContentDraft draft) {
 		draft.normalize(kind);
 		for (Text text : List.of(draft.vi, draft.en)) {
 			if (text.slug == null && text.title != null) {
@@ -268,7 +289,7 @@ public class ContentService {
 					.map(other -> "Đường dẫn \"" + text.slug + "\" đã được bài \"" + other.title() + "\" dùng.");
 	}
 
-	private void write(UUID id, Kind kind, ContentDraft draft) {
+	void write(UUID id, Kind kind, ContentDraft draft) {
 		boolean written;
 		try {
 			written = writer.write(id, kind, draft, draft.service == null ? List.of()
@@ -285,7 +306,7 @@ public class ContentService {
 		}
 	}
 
-	private ContentDraft read(Revision revision) {
+	ContentDraft read(Revision revision) {
 		return json.readValue(revision.snapshot(), ContentDraft.class);
 	}
 

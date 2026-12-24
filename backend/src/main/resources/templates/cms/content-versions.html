@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{cms/layout :: page('Các phiên bản', ~{::section})}">
+<body>
+<section>
+  <div th:replace="~{cms/fields :: messages}"></div>
+  <h2 th:text="${name}">Tiêu đề</h2>
+  <p>Khôi phục sẽ tạo một bản nháp mới từ phiên bản đã chọn, các phiên bản khác vẫn còn. <a th:href="@{/cms/content/{id}(id=${item.id})}">Quay lại bài</a></p>
+  <p class="warning" th:if="${item.pending}">Bài đang chờ duyệt nên chưa khôi phục được.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Phiên bản</th><th>Lưu lúc</th><th>Người lưu</th><th>Tiêu đề</th><th>Xem</th><th>Khôi phục</th></tr></thead>
+    <tbody><tr th:each="v : ${versions}">
+      <td th:text="${v.version + 1}">1</td>
+      <td th:text="${#temporals.format(v.savedAt, 'dd/MM/yyyy HH:mm')}">lúc</td>
+      <td th:text="${v.author}">email</td><td th:text="${v.title}">Tiêu đề</td>
+      <td><a th:href="@{/cms/content/{id}/preview(id=${item.id},version=${v.version})}">Tiếng Việt</a>
+        <a th:href="@{/cms/content/{id}/preview(id=${item.id},version=${v.version},locale='en')}">Tiếng Anh</a></td>
+      <td><form method="post" data-confirm="Khôi phục phiên bản này?"
+                th:if="${me.has('PUBLISHER') and !item.pending and (v.version != item.version or item.status.name() == 'ARCHIVED')}"
+                th:action="@{/cms/reviews/{id}/restore(id=${item.id})}">
+        <input type="hidden" name="version" th:value="${item.version}"><input type="hidden" name="from" th:value="${v.version}">
+        <button class="plain">Khôi phục</button></form></td></tr></tbody></table></div>
+  <script th:src="@{/cms/assets/cms.js}" defer></script>
+</section>
+</body>
+</html>

@@ -16,6 +16,7 @@
         <a th:href="@{/cms/content}">Nội dung</a>
         <a th:href="@{/cms/sources}">Nguồn</a>
         <a th:href="@{/cms/regions}">Khu vực và làng</a>
+        <a th:if="${me.has('PUBLISHER')}" th:href="@{/cms/reviews}">Chờ duyệt</a>
       </th:block>
       <a th:if="${me.has('ADMIN')}" th:href="@{/cms/users}">Tài khoản</a>
       <a th:if="${me.has('ADMIN') or me.has('PUBLISHER')}" th:href="@{/cms/audit}">Nhật ký</a>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{cms/layout :: page('Duyệt bài', ~{::section})}">
+<body>
+<section>
+  <div th:replace="~{cms/fields :: messages}"></div>
+  <h2 th:text="${draft.title()}">Tiêu đề</h2>
+  <p><span th:text="${item.kind.label()}">Loại</span>, <span th:text="${item.status.label()}">Chờ duyệt</span></p>
+  <p class="warning" th:unless="${item.pending}">Bài này không còn chờ duyệt.</p>
+  <div class="actions">
+    <a class="button plain" target="_blank" rel="noopener" th:href="@{/cms/content/{id}/preview(id=${item.id},locale='vi',version=${item.version})}">Xem trước tiếng Việt</a>
+    <a class="button plain" target="_blank" rel="noopener" th:href="@{/cms/content/{id}/preview(id=${item.id},locale='en',version=${item.version})}">Xem trước tiếng Anh</a>
+    <a class="button plain" th:href="@{/cms/content/{id}(id=${item.id})}">Mở bài</a>
+  </div>
+  <h2>Bảng kiểm</h2>
+  <ul class="warning" th:unless="${missing.isEmpty()}"><li th:each="m : ${missing}" th:text="${m}">Thiếu nguồn</li></ul>
+  <p th:if="${missing.isEmpty()}">Đủ nguồn, ngày kiểm tra và ngôn ngữ hiển thị.</p>
+  <dl>
+    <dt>Ngày kiểm tra</dt><dd th:text="${draft.checkedAt == null ? 'Chưa có' : #temporals.format(draft.checkedAt, 'dd/MM/yyyy')}">Ngày</dd>
+    <dt>Ngôn ngữ sẽ hiển thị</dt><dd th:text="${(draft.vi.ready ? 'Tiếng Việt ' : '') + (draft.en.ready ? 'Tiếng Anh' : '') ?: 'Chưa có'}">Việt</dd>
+  </dl>
+  <th:block th:if="${item.status.name() == 'PUBLISHED'}">
+    <h2>Thay đổi so với bản công khai</h2>
+    <p th:if="${changes.isEmpty()}">Không có thay đổi.</p>
+    <div class="scroll" th:unless="${changes.isEmpty()}"><table>
+      <thead><tr><th>Mục</th><th>Đang công khai</th><th>Bản gửi duyệt</th></tr></thead>
+      <tbody><tr th:each="c : ${changes}"><td th:text="${c.field}">Tiêu đề</td>
+        <td class="text" th:text="${c.before ?: '(trống)'}">cũ</td><td class="text" th:text="${c.after ?: '(trống)'}">mới</td></tr></tbody></table></div>
+  </th:block>
+  <th:block th:if="${item.pending}">
+    <h2>Quyết định</h2>
+    <form method="post" th:action="@{/cms/reviews/{id}/publish(id=${item.id})}" data-confirm="Publish bài này?">
+      <input type="hidden" name="version" th:value="${item.version}">
+      <button th:disabled="${!missing.isEmpty()}">Publish</button></form>
+    <form method="post" class="narrow" th:action="@{/cms/reviews/{id}/reject(id=${item.id})}">
+      <input type="hidden" name="version" th:value="${item.version}">
+      <label>Lý do trả bài <textarea name="reason" rows="3" maxlength="2000" required></textarea></label>
+      <button class="plain">Trả bài</button></form>
+  </th:block>
+  <script th:src="@{/cms/assets/cms.js}" defer></script>
+</section>
+</body>
+</html>
