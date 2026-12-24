@@ -12,7 +12,7 @@ Nhóm người dùng: xem [PRD](../PRD.md).
 
 | Mã | Yêu cầu | Ưu tiên |
 |---|---|---|
-| BR-01 | Người đọc tìm được địa điểm theo khu vực và loại | P0 |
+| BR-01 | Người đọc tìm được thông tin bằng từ khóa, theo khu vực và loại | P0 |
 | BR-02 | Người đọc xem được lịch trình gợi ý theo số ngày, có bản đồ và danh sách điểm dừng | P0 |
 | BR-03 | Mọi thông tin dễ thay đổi hiển thị ngày kiểm tra và lưu ý tham khảo | P0 |
 | BR-04 | Nội dung có tiếng Anh và tiếng Việt | P0 |
@@ -22,6 +22,8 @@ Nhóm người dùng: xem [PRD](../PRD.md).
 | BR-08 | Trang được Google lập chỉ mục đúng từ khi go-live | P0 |
 | BR-09 | Đo lường có sự đồng ý của người dùng, không lưu thông tin cá nhân | P0 |
 | BR-10 | Khách đăng nhập tùy chọn để lưu và chia sẻ lộ trình | P1, không chặn go-live |
+| BR-11 | Người đọc tự lập lộ trình từ địa điểm, dịch vụ và xuất ra để mang theo, không cần tài khoản | P0 |
+| BR-12 | Quản trị viên quản lý được hồ sơ khách và lộ trình khách | P1, cùng BR-10 |
 
 ## KPI
 

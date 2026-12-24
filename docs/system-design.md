@@ -1,6 +1,6 @@
 # Thiết kế hệ thống
 
-**Trạng thái: DRAFT, chờ PO duyệt.** Phần "Đã dựng" mô tả code đang có.
+**Trạng thái: đã được PO duyệt ngày 2026-12-24** Phần "Đã dựng" mô tả code đang có.
 
 ```mermaid
 flowchart LR
@@ -23,7 +23,7 @@ flowchart LR
 - Frontend Next.js 16 với một trang tạm, đặt `noindex` đến khi go-live.
 - Docker Compose cho dev; CI chạy test backend trên PostGIS và Redis thật.
 
-## Đề xuất
+## Thiết kế
 
 **Module backend** (một ứng dụng, chia theo package): `content`, `media`, `region`, `cms` (tài khoản, quyền, nhật ký), `visitor` (P1).
 
@@ -38,6 +38,7 @@ flowchart LR
 | `GET /api/v1/services` | locale, region, locality, category, subtype |
 | `GET /api/v1/transport-routes` | locale, origin, destination |
 | `GET /api/v1/guides`, `/guides/{slug}` | locale, topic |
+| `GET /api/v1/search` | locale, q, kind, region |
 | `GET /api/v1/sitemap-entries` | |
 
 Lỗi trả theo RFC 9457 (`application/problem+json`). Hợp đồng chi tiết sinh từ code bằng springdoc.

@@ -23,6 +23,13 @@ D-01 đến D-08 theo brief triển khai. Từ D-09 theo trao đổi với PO ng
 | D-13 | Có trang riêng cho từng khu vực, thời gian tham quan và mẹo ở địa điểm, bữa ăn và nơi nghỉ đêm theo ngày, bảng theo tháng, hỏi đáp (từ BQ-11) |
 | D-14 | Đưa chợ tình Khâu Vai vào, xếp ở khu vực Mèo Vạc (từ BQ-12) |
 | D-15 | Duyệt [ERD](data-dictionary-erd.md), gồm danh bạ có tọa độ và tuyến xe khách tham khảo (từ BQ-03) |
+| D-16 | Use case bắt buộc phía khách: tìm kiếm, xem thông tin, chọn dịch vụ, lập lộ trình, đăng ký và đăng nhập, lưu, xuất và chia sẻ lộ trình. Phía quản trị: CRUD dữ liệu, quản lý hồ sơ khách và lộ trình khách. "Chọn dịch vụ" là thêm vào lộ trình, không phải đặt chỗ (từ BQ-15) |
+| D-17 | Có khi go-live: tìm kiếm, chọn dịch vụ, lập và xuất lộ trình, không cần tài khoản. Ngay sau go-live: đăng ký, lưu, chia sẻ, quản lý khách. Giữ D-05 và D-07 (từ BQ-18) |
+| D-18 | Đăng nhập CMS: mật khẩu từ 12 ký tự; sai 5 lần thì khóa 15 phút; phiên hết hạn sau 8 giờ không dùng; liên kết đặt mật khẩu có hạn 24 giờ (từ BQ-16) |
+| D-19 | Có bảng chuyển hướng để đường dẫn cũ sang đường dẫn mới khi đổi slug (từ BQ-13) |
+| D-20 | Ảnh đang hiển thị mà hết quyền thì tự ẩn riêng ảnh đó, bài vẫn hiện, CMS nhắc thay ảnh (từ BQ-14) |
+| D-21 | Người đọc báo thông tin sai qua địa chỉ email ở cuối trang, không làm form (từ BQ-17) |
+| D-22 | Hồ sơ khách gồm email, tên hiển thị, ngôn ngữ, trạng thái. Không thu số điện thoại, giấy tờ (từ BQ-19) |
 
 ## 2. Còn mở
 
