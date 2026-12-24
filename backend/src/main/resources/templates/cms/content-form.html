@@ -6,10 +6,15 @@
   <div th:if="${item != null}">
     <p>Trạng thái: <strong th:text="${item.status.label()}">Bản nháp</strong><span th:if="${item.pending and item.status.name() == 'PUBLISHED'}">, có bản sửa chờ duyệt</span>.
       <span th:if="${unpublishedEdits}">Bản sửa dưới đây chưa hiện ra công khai.</span></p>
+    <div class="warning" th:if="${rejection}"><p>Lần gửi duyệt gần nhất bị trả lại:</p><p th:text="${rejection}">Lý do</p></div>
+    <p class="warning" th:if="${item.status.name() == 'ARCHIVED'}">Bài đang lưu trữ. Muốn dùng lại, khôi phục một bản trong <a th:href="@{/cms/content/{id}/versions(id=${item.id})}">các phiên bản</a>.</p>
     <div class="actions">
+      <a class="button" th:if="${item.pending and me.has('PUBLISHER')}" th:href="@{/cms/reviews/{id}(id=${item.id})}">Mở để duyệt</a>
       <a class="button plain" th:href="@{/cms/content/{id}/preview(id=${item.id},locale='vi')}">Xem trước tiếng Việt</a>
       <a class="button plain" th:href="@{/cms/content/{id}/preview(id=${item.id},locale='en')}">Xem trước tiếng Anh</a>
       <a class="button" th:if="${editable and (item.status.name() == 'DRAFT' or unpublishedEdits)}" th:href="@{/cms/content/{id}/submit(id=${item.id})}">Gửi duyệt</a>
+      <a class="button plain" th:href="@{/cms/content/{id}/versions(id=${item.id})}">Các phiên bản</a>
+      <a class="button plain" th:if="${item.status.name() == 'PUBLISHED' and me.has('PUBLISHER')}" th:href="@{/cms/reviews/{id}/unpublish(id=${item.id})}">Gỡ khỏi trang công khai</a>
       <form method="post" th:if="${item.pending}" th:action="@{/cms/content/{id}/withdraw(id=${item.id})}"><button class="plain">Rút lại để sửa</button></form>
       <form method="post" th:if="${item.status.name() == 'DRAFT'}" th:action="@{/cms/content/{id}/remove(id=${item.id})}"
             th:data-confirm="${item.everPublished() ? 'Chuyển bài này vào lưu trữ?' : 'Xóa hẳn bản nháp này? Không khôi phục được.'}">

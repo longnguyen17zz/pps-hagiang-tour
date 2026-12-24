@@ -3,10 +3,14 @@ package vn.hagiang.content.repository;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.OffsetDateTime;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.jdbc.core.RowCallbackHandler;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -16,7 +20,9 @@ import vn.hagiang.content.dto.ContentFilter;
 import vn.hagiang.content.dto.ContentItem;
 import vn.hagiang.content.dto.ContentRow;
 import vn.hagiang.content.dto.Option;
+import vn.hagiang.content.dto.ReviewRow;
 import vn.hagiang.content.dto.Usage;
+import vn.hagiang.content.dto.VersionRow;
 
 /** Items, their saved versions and review requests. DraftWriter fills the per-kind tables. */
 @Repository
@@ -25,6 +31,10 @@ public class ContentRepository {
 	private static final String ITEM = """
 			select c.*, exists (select 1 from approval_flow f where f.content_id = c.id and f.status = 'PENDING') as pending
 			from content_item c where c.id = ?""";
+
+	private static final String REVISION = """
+			select r.version, r.snapshot::text as snapshot, r.created_at, u.email from content_revision r
+			join cms_user u on u.id = r.created_by""";
 
 	private final JdbcClient jdbc;
 
@@ -56,22 +66,111 @@ public class ContentRepository {
 		jdbc.sql("update content_item set status = ? where id = ?").params(status.name(), id).update();
 	}
 
+	/** The region is released, so it can get another introduction. */
+	public void archive(UUID id) {
+		updateStatus(id, Status.ARCHIVED);
+		jdbc.sql("update region set content_id = null where content_id = ?").param(id).update();
+	}
+
+	/** clock_timestamp, not now(): it must be later than the revision being published. */
+	public void markPublished(UUID id, UUID reviewer) {
+		jdbc.sql("""
+				update content_item set status = 'PUBLISHED', reviewed_by = ?, reviewed_at = clock_timestamp(),
+				    published_at = clock_timestamp() where id = ?""").params(reviewer, id).update();
+	}
+
+	/** D-19: called while the public addresses are still in translation. */
+	public void keepAddresses(UUID id) {
+		jdbc.sql("""
+				insert into slug_redirect (locale, kind, old_slug, content_id)
+				select locale, kind, slug, content_id from translation where content_id = ? and is_ready
+				on conflict (locale, kind, old_slug) do update set content_id = excluded.content_id""").param(id).update();
+	}
+
+	/** An address that is live again no longer redirects, whichever item it used to lead to. */
+	public void dropRedirectsFromLiveAddresses(UUID id) {
+		jdbc.sql("""
+				delete from slug_redirect r using translation t where t.content_id = ? and t.is_ready
+				    and r.locale = t.locale and r.kind = t.kind and r.old_slug = t.slug""").param(id).update();
+	}
+
 	public void insertRevision(UUID id, int version, String snapshot, UUID author) {
 		jdbc.sql("insert into content_revision (content_id, version, snapshot, created_by) values (?, ?, cast(? as jsonb), ?)")
 			.params(id, version, snapshot, author).update();
 	}
 
 	public Revision latestRevision(UUID id) {
+		return jdbc.sql(REVISION + " where r.content_id = ? order by r.version desc limit 1").param(id)
+			.query(ContentRepository::revision).single();
+	}
+
+	public Optional<Revision> findRevision(UUID id, int version) {
+		return jdbc.sql(REVISION + " where r.content_id = ? and r.version = ?").params(id, version)
+			.query(ContentRepository::revision).optional();
+	}
+
+	/** What the public reads now: publishing always takes the latest version saved by then. */
+	public Optional<Revision> findPublicRevision(UUID id) {
+		return jdbc.sql(REVISION + """
+				 join content_item c on c.id = r.content_id and c.status = 'PUBLISHED' and r.created_at <= c.published_at
+				where r.content_id = ? order by r.version desc limit 1""").param(id).query(ContentRepository::revision).optional();
+	}
+
+	public List<VersionRow> findVersions(UUID id) {
 		return jdbc.sql("""
-				select r.snapshot::text as snapshot, r.created_at, u.email from content_revision r
-				join cms_user u on u.id = r.created_by
-				where r.content_id = ? order by r.version desc limit 1""").param(id)
-			.query((rs, row) -> new Revision(rs.getString("snapshot"), rs.getObject("created_at", OffsetDateTime.class),
-					rs.getString("email"))).single();
+				select r.version, r.created_at at time zone 'Asia/Ho_Chi_Minh' as saved_at, u.email as author,
+				       coalesce(r.snapshot -> 'vi' ->> 'title', r.snapshot -> 'en' ->> 'title') as title
+				from content_revision r join cms_user u on u.id = r.created_by
+				where r.content_id = ? order by r.version desc""").param(id).query(VersionRow.class).list();
 	}
 
 	public void insertReview(UUID id, UUID submitter) {
 		jdbc.sql("insert into approval_flow (content_id, submitted_by) values (?, ?)").params(id, submitter).update();
+	}
+
+	/** UC-04 step 1: oldest first. The title is the submitted one, which the public may not see yet. */
+	public List<ReviewRow> findQueue(int limit, int offset) {
+		return jdbc.sql("""
+				select c.id, c.version, c.kind, c.status, u.email as submitter,
+				       f.submitted_at at time zone 'Asia/Ho_Chi_Minh' as submitted_at,
+				       coalesce(r.snapshot -> 'vi' ->> 'title', r.snapshot -> 'en' ->> 'title') as title
+				from approval_flow f join content_item c on c.id = f.content_id join cms_user u on u.id = f.submitted_by
+				join content_revision r on r.content_id = c.id and r.version = c.version
+				where f.status = 'PENDING' order by f.submitted_at, f.id limit ? offset ?""").params(limit, offset)
+			.query(ReviewRow.class).list();
+	}
+
+	/** @return who submitted it */
+	public UUID decideReview(UUID id, boolean approved, UUID approver, String comment, UUID batch) {
+		return jdbc.sql("""
+				update approval_flow set status = ?, approver_id = ?, decided_at = now(), comment = ?, batch_id = ?
+				where content_id = ? and status = 'PENDING' returning submitted_by""")
+			.params(approved ? "APPROVED" : "REJECTED", approver, comment, batch, id).query(UUID.class).single();
+	}
+
+	/** Why the last request was turned down; empty once the item is submitted again. */
+	public Optional<String> findRejection(UUID id) {
+		return jdbc.sql("""
+				select comment from (select status, comment from approval_flow where content_id = ?
+				                     order by submitted_at desc limit 1) f where status = 'REJECTED'""").param(id)
+			.query(String.class).optional();
+	}
+
+	/** Names of whatever these ids stand for. Ids that no longer exist are missing from the result. */
+	public Map<UUID, String> findNames(Collection<UUID> ids) {
+		Map<UUID, String> names = new HashMap<>();
+		if (!ids.isEmpty()) {
+			jdbc.sql("""
+					select id, title from source where id in (:ids)
+					union all select id, name_vi from region where id in (:ids)
+					union all select id, name_vi from locality where id in (:ids)
+					union all select p.content_id, coalesce(vi.title, en.title) from place p
+					    left join translation vi on vi.content_id = p.content_id and vi.locale = 'vi'
+					    left join translation en on en.content_id = p.content_id and en.locale = 'en'
+					    where p.content_id in (:ids)""").param("ids", ids)
+				.query((RowCallbackHandler) rs -> names.put(rs.getObject(1, UUID.class), rs.getString(2)));
+		}
+		return names;
 	}
 
 	public void cancelReview(UUID id) {
@@ -169,13 +268,18 @@ public class ContentRepository {
 			.param("limit", limit).param("offset", offset).query(ContentRow.class).list();
 	}
 
+	private static Revision revision(ResultSet rs, int row) throws SQLException {
+		return new Revision(rs.getInt("version"), rs.getString("snapshot"), rs.getObject("created_at", OffsetDateTime.class),
+				rs.getString("email"));
+	}
+
 	private static ContentItem item(ResultSet rs, int row) throws SQLException {
 		return new ContentItem(rs.getObject("id", UUID.class), Kind.valueOf(rs.getString("kind")),
 				Status.valueOf(rs.getString("status")), rs.getInt("version"), rs.getObject("created_by", UUID.class),
 				rs.getObject("published_at", OffsetDateTime.class), rs.getBoolean("pending"));
 	}
 
-	public record Revision(String snapshot, OffsetDateTime createdAt, String author) {
+	public record Revision(int version, String snapshot, OffsetDateTime createdAt, String author) {
 	}
 
 }

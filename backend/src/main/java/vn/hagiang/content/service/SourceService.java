@@ -1,7 +1,9 @@
 package vn.hagiang.content.service;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.dao.DataIntegrityViolationException;
@@ -50,6 +52,11 @@ public class SourceService {
 
 	public SourceForm get(UUID id) {
 		return sources.find(id).orElseThrow(CmsNotFoundException::new);
+	}
+
+	/** An old version may name sources that are gone by now; those are left out. */
+	public List<SourceForm> get(Collection<UUID> ids) {
+		return ids.stream().map(sources::find).flatMap(Optional::stream).toList();
 	}
 
 	public List<Usage> usages(UUID id) {

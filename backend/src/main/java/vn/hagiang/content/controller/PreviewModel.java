@@ -53,7 +53,7 @@ class PreviewModel {
 		model.addAttribute("faqs", faqs);
 		model.addAttribute("draft", draft);
 		// Type and title only: collectedBy is a person's name (UC-17 A1).
-		model.addAttribute("sources", draft.sourceIds.stream().map(sources::get)
+		model.addAttribute("sources", sources.get(draft.sourceIds).stream()
 			.map(s -> new Option(s.type().label(), s.title())).toList());
 		Map<UUID, String> regionNames = regions.regions().stream()
 			.collect(Collectors.toMap(RegionRow::id, r -> vi ? r.nameVi() : r.nameEn()));

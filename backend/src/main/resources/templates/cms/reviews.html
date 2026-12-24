@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{cms/layout :: page('Chờ duyệt', ~{::section})}">
+<body>
+<section>
+  <div th:replace="~{cms/fields :: messages}"></div>
+  <div class="error" role="alert" th:if="${refused != null and !refused.isEmpty()}">
+    <p>Các bài chưa publish được:</p><ul><li th:each="x : ${refused}" th:text="${x}">Bài: thiếu nguồn</li></ul></div>
+  <p th:if="${rows.isEmpty()}">Không có bài nào chờ duyệt.</p>
+  <form method="post" th:unless="${rows.isEmpty()}" th:action="@{/cms/reviews/publish}" data-confirm="Publish các bài đã chọn?">
+  <div class="scroll"><table>
+    <thead><tr><th>Chọn</th><th>Tiêu đề</th><th>Loại</th><th>Thay đổi</th><th>Người gửi</th><th>Gửi lúc</th></tr></thead>
+    <tbody><tr th:each="r : ${rows}">
+      <td><input type="checkbox" name="pick" th:value="${r.id + ':' + r.version}" th:aria-label="${'Chọn ' + r.title}"></td>
+      <td><a th:href="@{/cms/reviews/{id}(id=${r.id})}" th:text="${r.title}">Tiêu đề</a></td>
+      <td th:text="${r.kind.label()}">Loại</td>
+      <td th:text="${r.status.name() == 'PUBLISHED' ? 'Sửa bài đang publish' : 'Bài chưa publish'}">Bài mới</td>
+      <td th:text="${r.submitter}">email</td>
+      <td th:text="${#temporals.format(r.submittedAt, 'dd/MM/yyyy HH:mm')}">lúc</td></tr></tbody></table></div>
+  <p><button>Publish bài đã chọn</button></p>
+  </form>
+  <nav aria-label="Phân trang">
+    <a th:if="${page > 0}" th:href="@{/cms/reviews(page=${page - 1})}">Trang trước</a>
+    <a th:if="${hasNext}" th:href="@{/cms/reviews(page=${page + 1})}">Trang sau</a></nav>
+  <script th:src="@{/cms/assets/cms.js}" defer></script>
+</section>
+</body>
+</html>

@@ -169,10 +169,21 @@ class CmsContentController {
 	}
 
 	@GetMapping("/{id}/preview")
-	String preview(@PathVariable UUID id, @RequestParam(defaultValue = "vi") String locale, Model model) {
+	String preview(@PathVariable UUID id, @RequestParam(defaultValue = "vi") String locale,
+			@RequestParam(required = false) Integer version, Model model) {
 		ContentItem item = contents.get(id);
-		preview.fill(model, item, contents.latestDraft(item), "en".equals(locale) ? "en" : "vi");
+		preview.fill(model, item, version == null ? contents.latestDraft(item) : contents.draftOf(item, version),
+				"en".equals(locale) ? "en" : "vi");
 		return "cms/content-preview";
+	}
+
+	@GetMapping("/{id}/versions")
+	String versions(@PathVariable UUID id, Model model) {
+		ContentItem item = contents.get(id);
+		model.addAttribute("item", item);
+		model.addAttribute("name", contents.latestDraft(item).title());
+		model.addAttribute("versions", contents.versions(item));
+		return "cms/content-versions";
 	}
 
 	private String act(UUID id, RedirectAttributes flash, String done, Runnable action) {
@@ -210,6 +221,7 @@ class CmsContentController {
 		model.addAttribute("problems", problems);
 		model.addAttribute("editable", item == null || item.editable());
 		model.addAttribute("unpublishedEdits", item != null && contents.hasUnpublishedEdits(item));
+		model.addAttribute("rejection", item == null ? null : contents.rejection(item).orElse(null));
 		model.addAttribute("blank", new BlankRows());
 		model.addAttribute("sectionKeys", Option.of(Codes.SectionKey.values()));
 		model.addAttribute("sourceOptions", sources.all().stream().map(s -> new Option(s.id().toString(), s.title())).toList());
