@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* p: path of the row the field sits in ('' at the top level); n: name inside that row.
+       cms.js rebuilds "name" from data-name when rows are added, moved or removed. */-->
+<label th:fragment="input(label,p,n,value,type)"><span th:text="${label}">Nhãn</span>
+  <input th:type="${type}" th:name="${p.isEmpty() ? n : p + '.' + n}" th:attr="data-name=${p.isEmpty() ? null : n}"
+         th:value="${value}" th:step="${type == 'number' ? 'any' : null}"></label>
+
+<label th:fragment="area(label,p,n,value,rows)"><span th:text="${label}">Nhãn</span>
+  <textarea th:name="${p.isEmpty() ? n : p + '.' + n}" th:attr="data-name=${p.isEmpty() ? null : n}" th:rows="${rows}"
+            th:text="${value}"></textarea></label>
+
+<label th:fragment="pick(label,p,n,value,options)"><span th:text="${label}">Nhãn</span>
+  <select th:name="${p.isEmpty() ? n : (n.isEmpty() ? p : p + '.' + n)}" th:attr="data-name=${p.isEmpty() ? null : n}">
+    <option value="">Chưa chọn</option>
+    <option th:each="o : ${options}" th:value="${o.id}" th:text="${o.label}"
+            th:selected="${value != null and o.id == value.toString()}">Lựa chọn</option>
+  </select></label>
+
+<div th:fragment="messages">
+  <div class="error" role="alert" th:if="${problems != null and !problems.isEmpty()}">
+    <p>Chưa lưu được:</p><ul><li th:each="x : ${problems}" th:text="${x}">Lỗi</li></ul></div>
+  <p class="error" role="alert" th:if="${error}" th:text="${error}">Lỗi</p>
+  <p class="notice" role="status" th:if="${notice}" th:text="${notice}">Đã lưu</p>
+  <ul class="warning" th:if="${warnings != null and !warnings.isEmpty()}"><li th:each="x : ${warnings}" th:text="${x}">Lưu ý</li></ul>
+</div>
+
+<p th:fragment="rowtools" class="rowtools">
+  <button type="button" class="plain" data-act="up">Lên</button>
+  <button type="button" class="plain" data-act="down">Xuống</button>
+  <button type="button" class="plain" data-act="remove">Bỏ</button>
+</p>
+</body>
+</html>

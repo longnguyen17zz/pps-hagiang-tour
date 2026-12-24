@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{cms/layout :: page('Nội dung', ~{::section})}">
+<body>
+<section>
+  <div th:replace="~{cms/fields :: messages}"></div>
+  <p class="actions">Thêm: <a class="button" th:each="k : ${kinds}" th:href="@{/cms/content/new(kind=${k.id})}" th:text="${k.label}">Địa điểm</a></p>
+  <form method="get" th:action="@{/cms/content}" class="filters">
+    <label>Tiêu đề <input name="q" th:value="${f.q}"></label>
+    <label th:replace="~{cms/fields :: pick('Loại', '', 'kind', ${f.kind}, ${kinds})}"></label>
+    <label th:replace="~{cms/fields :: pick('Trạng thái', '', 'status', ${f.status}, ${statuses})}"></label>
+    <label th:replace="~{cms/fields :: pick('Khu vực', '', 'region', ${f.region}, ${regions})}"></label>
+    <label class="check"><input type="checkbox" name="mine" value="true" th:checked="${f.mine}"> <span>Bài của tôi</span></label>
+    <label class="check"><input type="checkbox" name="untranslated" value="true" th:checked="${f.untranslated}"> <span>Thiếu bản dịch</span></label>
+    <button>Lọc</button>
+  </form>
+  <p th:if="${rows.isEmpty()}">Không có nội dung nào khớp bộ lọc.</p>
+  <div class="scroll" th:unless="${rows.isEmpty()}">
+  <table>
+    <thead><tr><th>Tiêu đề</th><th>Loại</th><th>Trạng thái</th><th>Khu vực</th><th>Ngôn ngữ</th><th>Ngày kiểm tra</th><th>Người soạn</th></tr></thead>
+    <tbody>
+      <tr th:each="r : ${rows}">
+        <td><a th:href="@{/cms/content/{id}(id=${r.id})}" th:text="${r.title}">Tiêu đề</a></td>
+        <td th:text="${r.kind.label()}">Địa điểm</td>
+        <td><span th:text="${r.status.label()}">Bản nháp</span><span th:if="${r.pending and r.status.name() == 'PUBLISHED'}">, có bản sửa chờ duyệt</span></td>
+        <td th:text="${r.region}">Đồng Văn</td>
+        <td th:text="${(r.hasVi ? 'Việt ' : '') + (r.hasEn ? 'Anh' : '')}">Việt Anh</td>
+        <td th:text="${r.checkedAt == null ? 'Chưa có' : #temporals.format(r.checkedAt, 'dd/MM/yyyy')}">Chưa có</td>
+        <td th:text="${r.author}">email</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <nav aria-label="Phân trang" th:with="u=@{/cms/content(q=${f.q},kind=${f.kind},status=${f.status},region=${f.region},mine=${f.mine},untranslated=${f.untranslated})}">
+    <a th:if="${page > 0}" th:href="${u + '&page=' + (page - 1)}">Trang trước</a>
+    <a th:if="${hasNext}" th:href="${u + '&page=' + (page + 1)}">Trang sau</a>
+  </nav>
+</section>
+</body>
+</html>

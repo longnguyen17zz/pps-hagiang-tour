@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{cms/layout :: page(${id == null ? 'Thêm nguồn' : 'Nguồn'}, ~{::section})}">
+<body>
+<section>
+  <div th:replace="~{cms/fields :: messages}"></div>
+  <form method="post" class="narrow" th:action="${id == null} ? @{/cms/sources} : @{/cms/sources/{id}(id=${id})}">
+    <label th:replace="~{cms/fields :: pick('Loại', '', 'type', ${s.type}, ${types})}"></label>
+    <label th:replace="~{cms/fields :: input('Tên nguồn', '', 'title', ${s.title}, 'text')}"></label>
+    <label th:replace="~{cms/fields :: input('Link (bắt buộc với trang web)', '', 'url', ${s.url}, 'url')}"></label>
+    <label th:replace="~{cms/fields :: input('Người thu thập (chỉ dùng nội bộ)', '', 'collectedBy', ${s.collectedBy}, 'text')}"></label>
+    <label th:replace="~{cms/fields :: input('Ngày thu thập', '', 'collectedAt', ${s.collectedAt}, 'date')}"></label>
+    <label th:replace="~{cms/fields :: area('Ghi chú quyền sử dụng', '', 'rightsNote', ${s.rightsNote}, 3)}"></label>
+    <button>Lưu</button>
+  </form>
+  <th:block th:if="${id != null}">
+    <h2>Đang dùng ở</h2>
+    <p th:if="${usages.isEmpty()}">Chưa có bài nào.</p>
+    <ul><li th:each="u : ${usages}"><a th:href="@{/cms/content/{id}(id=${u.id})}" th:text="${u.title}">Bài</a></li></ul>
+    <form method="post" th:if="${usages.isEmpty()}" th:action="@{/cms/sources/{id}/remove(id=${id})}" data-confirm="Xóa nguồn này?">
+      <button class="plain">Xóa nguồn</button></form>
+  </th:block>
+  <script th:src="@{/cms/assets/cms.js}" defer></script>
+</section>
+</body>
+</html>

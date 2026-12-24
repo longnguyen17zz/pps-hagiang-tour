@@ -24,3 +24,14 @@ th, td { text-align: left; vertical-align: top; padding: .5rem .75rem; border-bo
 .hint { margin: 0; color: #555; }
 code { overflow-wrap: anywhere; }
 pre { margin: 0; white-space: pre-wrap; }
+label > textarea { font: inherit; padding: .5rem; border: 1px solid #767672; border-radius: 4px; width: 100%; }
+label > input:not([type=checkbox]), label > select { width: 100%; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem; margin-bottom: 1rem; align-items: start; }
+.pair > fieldset { display: grid; gap: 1rem; min-width: 0; }
+fieldset.bare { border: 0; padding: 0; margin: 0; min-width: 0; }
+.row { padding: 1rem; margin-bottom: 1rem; background: #fff; border: 1px solid #d5d5d0; }
+.row .row { background: #f6f6f4; }
+.rowtools, .actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; margin: .5rem 0; }
+.button.plain { background: #fff; color: #0b5a4a; }
+.warning { padding: .75rem 1rem; background: #fff5dc; border-left: 4px solid #8a5a00; }
+ul.warning { padding-left: 2rem; }

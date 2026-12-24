@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{cms/layout :: page(${(item == null ? 'Thêm: ' : '') + kind.label()}, ~{::section})}">
+<body>
+<section>
+  <div th:replace="~{cms/fields :: messages}"></div>
+  <div th:if="${item != null}">
+    <p>Trạng thái: <strong th:text="${item.status.label()}">Bản nháp</strong><span th:if="${item.pending and item.status.name() == 'PUBLISHED'}">, có bản sửa chờ duyệt</span>.
+      <span th:if="${unpublishedEdits}">Bản sửa dưới đây chưa hiện ra công khai.</span></p>
+    <div class="actions">
+      <a class="button plain" th:href="@{/cms/content/{id}/preview(id=${item.id},locale='vi')}">Xem trước tiếng Việt</a>
+      <a class="button plain" th:href="@{/cms/content/{id}/preview(id=${item.id},locale='en')}">Xem trước tiếng Anh</a>
+      <a class="button" th:if="${editable and (item.status.name() == 'DRAFT' or unpublishedEdits)}" th:href="@{/cms/content/{id}/submit(id=${item.id})}">Gửi duyệt</a>
+      <form method="post" th:if="${item.pending}" th:action="@{/cms/content/{id}/withdraw(id=${item.id})}"><button class="plain">Rút lại để sửa</button></form>
+      <form method="post" th:if="${item.status.name() == 'DRAFT'}" th:action="@{/cms/content/{id}/remove(id=${item.id})}"
+            th:data-confirm="${item.everPublished() ? 'Chuyển bài này vào lưu trữ?' : 'Xóa hẳn bản nháp này? Không khôi phục được.'}">
+        <button class="plain" th:text="${item.everPublished() ? 'Lưu trữ' : 'Xóa bản nháp'}">Xóa</button></form>
+    </div>
+  </div>
+  <p class="error" role="alert" id="session-lost" hidden>Phiên đăng nhập đã hết. Nội dung bạn nhập vẫn còn ở đây.
+    <a th:href="@{/cms/login}" target="_blank" rel="noopener">Đăng nhập ở tab mới</a>, rồi quay lại bấm lưu lần nữa.</p>
+  <noscript><p class="warning">Cần bật JavaScript để thêm, bỏ hoặc đổi thứ tự các mục.</p></noscript>
+
+  <form method="post" id="content-form" th:action="${item == null} ? @{/cms/content} : @{/cms/content/{id}(id=${item.id})}">
+  <input type="hidden" name="version" th:value="${version}">
+  <input type="hidden" name="kind" th:value="${kind}">
+  <fieldset class="bare" th:disabled="${!editable}">
+    <h2>Nội dung chung</h2>
+    <div class="pair">
+      <fieldset th:each="t : ${ {'vi', 'en'} }" th:with="x=${t == 'vi' ? draft.vi : draft.en}">
+        <legend th:text="${t == 'vi' ? 'Tiếng Việt' : 'Tiếng Anh'}">Tiếng Việt</legend>
+        <label th:replace="~{cms/fields :: input('Tiêu đề', '', ${t + '.title'}, ${x.title}, 'text')}"></label>
+        <label th:replace="~{cms/fields :: input('Đường dẫn (để trống sẽ tự tạo từ tiêu đề)', '', ${t + '.slug'}, ${x.slug}, 'text')}"></label>
+        <label th:replace="~{cms/fields :: area('Tóm tắt, trả lời nhanh', '', ${t + '.summary'}, ${x.summary}, 3)}"></label>
+        <label th:replace="~{cms/fields :: area('Nội dung (Markdown, không dùng HTML)', '', ${t + '.body'}, ${x.body}, 12)}"></label>
+        <label th:replace="~{cms/fields :: input('Tiêu đề trên Google', '', ${t + '.seoTitle'}, ${x.seoTitle}, 'text')}"></label>
+        <label th:replace="~{cms/fields :: area('Mô tả trên Google', '', ${t + '.seoDescription'}, ${x.seoDescription}, 2)}"></label>
+        <label class="check"><input type="checkbox" th:name="${t + '.ready'}" value="true" th:checked="${x.ready}"> <span>Sẵn sàng hiển thị</span></label>
+      </fieldset>
+    </div>
+
+    <h2 th:text="${kind.label()}">Địa điểm</h2>
+    <div class="pair" th:if="${kind.name() == 'REGION' or kind.name() == 'PLACE' or kind.name() == 'SERVICE'}">
+      <label th:replace="~{cms/fields :: pick('Khu vực', '', 'regionId', ${draft.regionId}, ${regions})}"></label>
+      <th:block th:if="${kind.name() != 'REGION'}">
+        <label th:replace="~{cms/fields :: pick('Làng (không bắt buộc)', '', 'localityId', ${draft.localityId}, ${localities})}"></label>
+        <label th:replace="~{cms/fields :: input('Vĩ độ, ví dụ 23.2', '', 'lat', ${draft.lat}, 'number')}"></label>
+        <label th:replace="~{cms/fields :: input('Kinh độ, ví dụ 105.3', '', 'lng', ${draft.lng}, 'number')}"></label>
+      </th:block>
+    </div>
+    <div class="pair" th:if="${draft.place != null}">
+      <label th:replace="~{cms/fields :: pick('Loại địa điểm', '', 'place.category', ${draft.place.category}, ${placeCategories})}"></label>
+      <label th:replace="~{cms/fields :: input('Địa chỉ hiện hành', '', 'place.addressCurrent', ${draft.place.addressCurrent}, 'text')}"></label>
+      <label th:replace="~{cms/fields :: input('Tham quan ít nhất (phút)', '', 'place.visitMinutesMin', ${draft.place.visitMinutesMin}, 'number')}"></label>
+      <label th:replace="~{cms/fields :: input('Tham quan nhiều nhất (phút)', '', 'place.visitMinutesMax', ${draft.place.visitMinutesMax}, 'number')}"></label>
+    </div>
+    <th:block th:if="${draft.service != null}" th:with="s=${draft.service}">
+      <div class="pair">
+        <label th:replace="~{cms/fields :: pick('Loại dịch vụ', '', 'service.category', ${s.category}, ${serviceCategories})}"></label>
+        <label th:replace="~{cms/fields :: pick('Loại phụ', '', 'service.subtype', ${s.subtype}, ${subtypes})}"></label>
+        <label th:replace="~{cms/fields :: input('Tên', '', 'service.name', ${s.name}, 'text')}"></label>
+        <label th:replace="~{cms/fields :: input('Địa chỉ', '', 'service.address', ${s.address}, 'text')}"></label>
+        <label th:replace="~{cms/fields :: input('Điện thoại', '', 'service.phone', ${s.phone}, 'text')}"></label>
+        <label th:replace="~{cms/fields :: input('Website', '', 'service.website', ${s.website}, 'url')}"></label>
+        <label th:replace="~{cms/fields :: input('Giá tham khảo thấp nhất (đồng)', '', 'service.priceMin', ${s.priceMin}, 'number')}"></label>
+        <label th:replace="~{cms/fields :: input('Giá tham khảo cao nhất (đồng)', '', 'service.priceMax', ${s.priceMax}, 'number')}"></label>
+        <label th:replace="~{cms/fields :: pick('Đơn vị tính giá', '', 'service.priceUnit', ${s.priceUnit}, ${priceUnits})}"></label>
+        <label th:replace="~{cms/fields :: pick('Có cho thuê xe máy', '', 'service.rentsMotorbike', ${s.rentsMotorbike}, ${yesNo})}"></label>
+        <label th:replace="~{cms/fields :: pick('Tình trạng hoạt động', '', 'service.operatingStatus', ${s.operatingStatus}, ${operatingStatuses})}"></label>
+      </div>
+      <h3>Tuyến xe khách</h3>
+      <p class="hint">Mỗi chiều một tuyến. Giờ chạy và giá chỉ để tham khảo.</p>
+      <div data-list="service.routes"><th:block th:each="r, i : ${s.routes}">
+        <div th:replace="~{cms/rows :: route(${'service.routes[' + i.index + ']'}, ${r})}"></div></th:block></div>
+      <template><div th:replace="~{cms/rows :: route('x', ${blank.route})}"></div></template>
+      <button type="button" class="plain" data-act="add">Thêm tuyến</button>
+    </th:block>
+    <th:block th:if="${draft.itinerary != null}">
+      <div class="pair">
+        <label th:replace="~{cms/fields :: input('Độ khó', '', 'itinerary.difficulty', ${draft.itinerary.difficulty}, 'text')}"></label>
+        <label th:replace="~{cms/fields :: input('Tổng km', '', 'itinerary.distanceKm', ${draft.itinerary.distanceKm}, 'number')}"></label>
+      </div>
+      <div data-list="itinerary.days"><th:block th:each="d, i : ${draft.itinerary.days}">
+        <div th:replace="~{cms/rows :: day(${'itinerary.days[' + i.index + ']'}, ${d})}"></div></th:block></div>
+      <template><div th:replace="~{cms/rows :: day('x', ${blank.day})}"></div></template>
+      <button type="button" class="plain" data-act="add">Thêm ngày</button>
+    </th:block>
+    <th:block th:if="${draft.guide != null}">
+      <label th:replace="~{cms/fields :: pick('Chủ đề', '', 'guide.topic', ${draft.guide.topic}, ${topics})}"></label>
+      <details th:open="${draft.guide.topic != null and draft.guide.topic.name() == 'SEASON'}"><summary>Bảng 12 tháng (không bắt buộc)</summary>
+        <fieldset th:each="m, i : ${draft.guide.months}" th:with="p=${'guide.months[' + i.index + ']'}">
+          <legend th:text="${'Tháng ' + i.count}">Tháng 1</legend>
+          <div class="pair">
+            <label th:replace="~{cms/fields :: input('Nhiệt độ thấp nhất', '', ${p + '.tempMin'}, ${m.tempMin}, 'number')}"></label>
+            <label th:replace="~{cms/fields :: input('Nhiệt độ cao nhất', '', ${p + '.tempMax'}, ${m.tempMax}, 'number')}"></label>
+            <label th:replace="~{cms/fields :: input('Thời tiết (Việt)', '', ${p + '.weatherVi'}, ${m.weatherVi}, 'text')}"></label>
+            <label th:replace="~{cms/fields :: input('Thời tiết (Anh)', '', ${p + '.weatherEn'}, ${m.weatherEn}, 'text')}"></label>
+            <label th:replace="~{cms/fields :: input('Nổi bật (Việt)', '', ${p + '.highlightVi'}, ${m.highlightVi}, 'text')}"></label>
+            <label th:replace="~{cms/fields :: input('Nổi bật (Anh)', '', ${p + '.highlightEn'}, ${m.highlightEn}, 'text')}"></label>
+            <label th:replace="~{cms/fields :: pick('Mức độ đông', '', ${p + '.crowdLevel'}, ${m.crowdLevel}, ${crowdLevels})}"></label>
+          </div>
+        </fieldset>
+      </details>
+    </th:block>
+
+    <h2>Mục thông tin</h2>
+    <p class="hint">Mẹo, giờ mở cửa, đi lại, món ăn... Một loại có thể có nhiều mục.</p>
+    <div data-list="sections"><th:block th:each="s, i : ${draft.sections}">
+      <div th:replace="~{cms/rows :: section(${'sections[' + i.index + ']'}, ${s})}"></div></th:block></div>
+    <template><div th:replace="~{cms/rows :: section('x', ${blank.section})}"></div></template>
+    <button type="button" class="plain" data-act="add">Thêm mục</button>
+
+    <h2>Hỏi đáp</h2>
+    <div data-list="faqs"><th:block th:each="f, i : ${draft.faqs}">
+      <div th:replace="~{cms/rows :: faq(${'faqs[' + i.index + ']'}, ${f})}"></div></th:block></div>
+    <template><div th:replace="~{cms/rows :: faq('x', ${blank.faq})}"></div></template>
+    <button type="button" class="plain" data-act="add">Thêm câu hỏi</button>
+
+    <h2>Nguồn và ngày kiểm tra</h2>
+    <div class="pair">
+      <label th:replace="~{cms/fields :: input('Ngày kiểm tra thông tin', '', 'checkedAt', ${draft.checkedAt}, 'date')}"></label>
+      <label th:replace="~{cms/fields :: input('Nhắc kiểm tra lại (không bắt buộc)', '', 'checkDueAt', ${draft.checkDueAt}, 'date')}"></label>
+    </div>
+    <div data-list="sourceIds"><th:block th:each="id, i : ${draft.sourceIds}">
+      <div th:replace="~{cms/rows :: source(${'sourceIds[' + i.index + ']'}, ${id})}"></div></th:block></div>
+    <template><div th:replace="~{cms/rows :: source('x', null)}"></div></template>
+    <button type="button" class="plain" data-act="add">Gắn nguồn</button>
+    <p class="hint">Chưa có nguồn cần dùng? <a th:href="@{/cms/sources/new}" target="_blank" rel="noopener">Thêm nguồn ở tab mới</a>, lưu bài rồi quay lại chọn.</p>
+
+    <p><button th:if="${editable}">Lưu bản nháp</button></p>
+  </fieldset>
+  </form>
+
+  <th:block th:if="${item != null and draft.itinerary != null}">
+    <h2>Tuyến đường trên bản đồ</h2>
+    <p th:text="${draft.itinerary.path != null ? 'Đã có tuyến đường.' : 'Chưa có. Trang công khai chỉ hiện các điểm dừng.'}">Chưa có</p>
+    <div class="actions" th:if="${editable}">
+      <form method="post" enctype="multipart/form-data" th:action="@{/cms/content/{id}/route(id=${item.id})}">
+        <input type="hidden" name="version" th:value="${version}">
+        <label>File GeoJSON, tối đa 1 MB <input type="file" name="file" accept=".geojson,.json" required></label>
+        <button class="plain">Tải lên</button></form>
+      <form method="post" th:if="${draft.itinerary.path != null}" th:action="@{/cms/content/{id}/route/remove(id=${item.id})}"
+            data-confirm="Bỏ tuyến đường này?">
+        <input type="hidden" name="version" th:value="${version}"><button class="plain">Bỏ tuyến đường</button></form>
+    </div>
+    <p class="hint">Lưu bản nháp trước khi tải tuyến đường, vì trang sẽ mở lại.</p>
+  </th:block>
+  <script th:src="@{/cms/assets/cms.js}" defer></script>
+</section>
+</body>
+</html>

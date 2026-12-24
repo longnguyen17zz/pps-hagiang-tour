@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{cms/layout :: page(${region.nameVi}, ~{::section})}">
+<body>
+<section>
+  <div th:replace="~{cms/fields :: messages}"></div>
+  <form method="post" class="narrow" th:action="@{/cms/regions/{id}(id=${region.id})}">
+    <label th:replace="~{cms/fields :: input('Vĩ độ, ví dụ 23.2', '', 'lat', ${region.lat}, 'number')}"></label>
+    <label th:replace="~{cms/fields :: input('Kinh độ, ví dụ 105.3', '', 'lng', ${region.lng}, 'number')}"></label>
+    <button>Lưu vị trí</button></form>
+  <h2>Làng trong khu vực</h2>
+  <p th:if="${localities.isEmpty()}">Chưa có làng nào.</p>
+  <ul><li th:each="l : ${localities}"><a th:href="@{/cms/regions/localities/{id}(id=${l.id})}" th:text="${l.nameVi}">Làng</a></li></ul>
+  <h2>Thêm làng</h2>
+  <form method="post" class="narrow" th:action="@{/cms/regions/{id}/localities(id=${region.id})}">
+    <label th:replace="~{cms/fields :: input('Tên tiếng Việt', '', 'nameVi', '', 'text')}"></label>
+    <label th:replace="~{cms/fields :: input('Tên tiếng Anh', '', 'nameEn', '', 'text')}"></label>
+    <label th:replace="~{cms/fields :: input('Vĩ độ', '', 'lat', '', 'number')}"></label>
+    <label th:replace="~{cms/fields :: input('Kinh độ', '', 'lng', '', 'number')}"></label>
+    <label th:replace="~{cms/fields :: input('Km trên cung Loop, tính từ TP Hà Giang', '', 'loopKm', '', 'number')}"></label>
+    <button>Thêm làng</button></form>
+</section>
+</body>
+</html>
