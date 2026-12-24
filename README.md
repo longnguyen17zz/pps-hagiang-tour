@@ -11,7 +11,7 @@ Giai đoạn 1 là website **chỉ cung cấp thông tin**: không đặt chỗ,
 | `docs/` | Tài liệu dự án, ADR, checklist QA |
 | `docker-compose.yml` | Môi trường dev: PostgreSQL/PostGIS, Redis, backend, frontend |
 
-Kiến trúc: [docs/06-architecture.md](docs/06-architecture.md). Quy tắc làm việc cho người và AI agent: [AGENTS.md](AGENTS.md).
+Kiến trúc: [docs/system-design.md](docs/system-design.md). Mục lục tài liệu: [docs/README.md](docs/README.md). Quy tắc làm việc cho người và AI agent: [AGENTS.md](AGENTS.md).
 
 ## Chạy local
 

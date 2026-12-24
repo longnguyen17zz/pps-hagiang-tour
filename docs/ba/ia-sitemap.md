@@ -1,4 +1,4 @@
-# 04. Kiến trúc thông tin và sitemap
+# Kiến trúc thông tin và sitemap
 
 **Trạng thái: DRAFT, chờ PO duyệt**
 

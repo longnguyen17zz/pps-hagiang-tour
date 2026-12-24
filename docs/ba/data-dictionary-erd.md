@@ -1,4 +1,4 @@
-# 05. ERD và từ điển dữ liệu
+# ERD và từ điển dữ liệu
 
 **Trạng thái: DRAFT, chờ PO và Phòng Data duyệt.** Migration `V2` chỉ được viết sau khi tài liệu này được duyệt.
 

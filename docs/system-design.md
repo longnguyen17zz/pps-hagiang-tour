@@ -1,4 +1,4 @@
-# 06. Kiến trúc kỹ thuật
+# Thiết kế hệ thống
 
 **Trạng thái: DRAFT, chờ PO duyệt.** Phần "Đã dựng" mô tả code đang có.
 

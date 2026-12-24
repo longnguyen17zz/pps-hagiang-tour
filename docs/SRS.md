@@ -1,0 +1,111 @@
+# SRS – Đặc tả yêu cầu phần mềm
+
+**Trạng thái: DRAFT, chờ PO duyệt**
+
+| Phiên bản | Ngày | Nội dung |
+|---|---|---|
+| v0.1 | 2026-12-24 | Bản đầu |
+| v0.2 | 2026-12-24 | Đổi mã yêu cầu theo phân hệ, thêm ma trận truy vết, FR-CMS-05 và FR-CMS-06 |
+
+## 1. Thuật ngữ
+
+| Thuật ngữ | Nghĩa |
+|---|---|
+| Nội dung | Địa điểm, lịch trình, dịch vụ hoặc bài cẩm nang |
+| Ngày kiểm tra (`checked_at`) | Ngày thông tin được xác nhận ngoài thực tế hoặc từ nguồn chính thức |
+| Dịch vụ tham khảo | Thông tin liên hệ của bên thứ ba; website không nhận đặt chỗ |
+| Khu vực | Vùng du lịch dùng để điều hướng, không phải đơn vị hành chính |
+
+## 2. Vai trò
+
+Người đọc và khách có tài khoản (P1) thuộc web công khai. CMS có ba vai trò:
+
+| Thao tác | EDITOR | PUBLISHER | ADMIN |
+|---|---|---|---|
+| Tạo, sửa nháp, gửi duyệt, nhập CSV | ✓ | ✓ | |
+| Publish, unpublish, khôi phục phiên bản | | ✓ | |
+| Quản lý tài khoản, vai trò | | | ✓ |
+| Xem nhật ký | | ✓ | ✓ |
+
+Một người có thể giữ nhiều vai trò. Không ai được duyệt bài do chính mình soạn ([BQ-02](ba/decisions.md)).
+
+## 3. Vòng đời nội dung
+
+`DRAFT` → `IN_REVIEW` → `PUBLISHED` → `ARCHIVED`
+
+- Người duyệt trả bài từ `IN_REVIEW` về `DRAFT` kèm lý do.
+- Sửa bài đang publish tạo bản nháp mới; bản công khai giữ nguyên đến khi bản mới được duyệt.
+- Unpublish có hiệu lực ngay, kể cả với cache.
+
+## 4. Yêu cầu chức năng
+
+### Địa điểm, lịch trình, bản đồ
+
+| Mã | Tiêu chí nghiệm thu |
+|---|---|
+| FR-PLACE-01 Danh sách | Lọc theo khu vực và loại, có phân trang. Không có kết quả thì báo rõ |
+| FR-PLACE-02 Chi tiết | Mô tả, ảnh kèm ghi công, tọa độ, nguồn, ngày kiểm tra |
+| FR-ITIN-01 Danh sách | Lọc theo số ngày |
+| FR-ITIN-02 Chi tiết | Theo ngày: thứ tự điểm dừng, quãng đường và thời gian ước tính, mức độ khó |
+| FR-MAP-01 Bản đồ | Hiển thị điểm và tuyến, có ghi công nhà cung cấp |
+| FR-MAP-02 Dự phòng | Bản đồ lỗi hoặc mạng yếu thì danh sách vẫn dùng được |
+
+### Dịch vụ, cẩm nang
+
+| Mã | Tiêu chí nghiệm thu |
+|---|---|
+| FR-SVC-01 Danh bạ | Tên, loại, liên hệ, khoảng giá tham khảo, ngày kiểm tra và câu lưu ý. Không có tình trạng còn chỗ, không có form gửi yêu cầu |
+| FR-GUIDE-01 Cẩm nang | Bài theo chủ đề, liên kết tới địa điểm và lịch trình |
+
+### Nền web
+
+| Mã | Tiêu chí nghiệm thu |
+|---|---|
+| FR-WEB-01 Ngôn ngữ | URL riêng cho `/en` và `/vi`. Bản dịch chưa publish thì không hiện liên kết, không tạo trang trống |
+| FR-WEB-02 SEO | Canonical, hreflang, dữ liệu có cấu trúc. Sitemap chỉ có trang đã publish |
+| FR-WEB-03 Đo lường | Không tải script khi chưa có đồng ý. Rút lại đồng ý được |
+
+### CMS
+
+| Mã | Tiêu chí nghiệm thu |
+|---|---|
+| FR-CMS-01 Soạn và gửi duyệt | Hai người sửa cùng lúc thì người lưu sau được báo, không ghi đè |
+| FR-CMS-02 Publish | Từ chối khi thiếu nguồn, thiếu ngày kiểm tra, hoặc ảnh thiếu quyền hay hết hạn. Nêu rõ thiếu gì |
+| FR-CMS-03 Nhật ký | Ghi ai, lúc nào, làm gì, trước và sau. Không sửa, không xóa được từ CMS |
+| FR-CMS-04 Nhắc hạn | Liệt kê nội dung quá hạn kiểm tra và ảnh sắp hết quyền |
+| FR-CMS-05 Media | Chỉ nhận ảnh đúng định dạng và trong giới hạn dung lượng. Bắt buộc tác giả, giấy phép, tình trạng đồng ý |
+| FR-CMS-06 Nhập CSV | Dữ liệu vào ở trạng thái `DRAFT`. Dòng lỗi bị từ chối kèm số dòng và lý do, dòng đúng vẫn được nhập |
+
+### Tài khoản khách (P1)
+
+| Mã | Tiêu chí nghiệm thu |
+|---|---|
+| FR-ACC-01 Tài khoản | Đăng ký bằng email có xác thực, đăng nhập, xóa tài khoản |
+| FR-ACC-02 Lưu lộ trình | Chỉ chủ tài khoản xem và sửa được |
+| FR-ACC-03 Chia sẻ | Tạo và thu hồi liên kết chỉ đọc. Trang chia sẻ không lộ email, không được lập chỉ mục |
+
+## 5. Yêu cầu phi chức năng
+
+| Mã | Yêu cầu |
+|---|---|
+| NFR-PERF-01 | Mobile, phân vị 75: LCP ≤ 2,5 giây, INP ≤ 200 ms, CLS ≤ 0,1 |
+| NFR-A11Y-01 | WCAG 2.2 mức AA cho các màn hình chính |
+| NFR-SEC-01 | Mặc định từ chối; giới hạn tần suất đăng nhập và API; lọc HTML ở nội dung CMS; lỗi không lộ chi tiết nội bộ |
+| NFR-SEC-02 | Không ghi email, IP đầy đủ hay token vào log và analytics |
+| NFR-OPS-01 | Backup DB và media hàng ngày, khôi phục thử thành công trước go-live. Đề xuất RPO 24 giờ, RTO 4 giờ ([BQ-08](ba/decisions.md)) |
+| NFR-COMP-01 | iOS Safari, Android Chrome và trình duyệt desktop phổ biến, hai phiên bản gần nhất |
+
+## 6. Ma trận truy vết
+
+| Yêu cầu nghiệp vụ | SRS | Use case | Ticket |
+|---|---|---|---|
+| BR-01 | FR-PLACE-01, 02, FR-GUIDE-01 | UC-01 | HG-07, HG-09 |
+| BR-02 | FR-ITIN-01, 02, FR-MAP-01, 02 | UC-02 | HG-07, HG-09, HG-10 |
+| BR-03 | FR-PLACE-02, FR-SVC-01, FR-CMS-04 | UC-01, UC-05 | HG-05, HG-09 |
+| BR-04 | FR-WEB-01 | UC-01 | HG-09 |
+| BR-05 | FR-CMS-01, 02, 03, 06 | UC-03, UC-04, UC-05, UC-06 | HG-05, HG-08 |
+| BR-06 | FR-CMS-02, 04, 05 | UC-04 | HG-06 |
+| BR-07 | FR-SVC-01 | UC-01 | HG-07, HG-09 |
+| BR-08 | FR-WEB-02 | | HG-12 |
+| BR-09 | FR-WEB-03, NFR-SEC-02 | | HG-12 |
+| BR-10 | FR-ACC-01, 02, 03 | UC-07 | HG-15 |

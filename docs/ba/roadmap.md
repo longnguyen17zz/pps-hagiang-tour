@@ -5,7 +5,7 @@ Mã `HG-xx` là mã tạm. Cần file WBS gốc để đối chiếu với mã T
 | Mã | Gate | Việc | Phụ thuộc |
 |---|---|---|---|
 | HG-01 | G0 | Repo, CI, môi trường dev | |
-| HG-02 | G1/G3 | Duyệt tài liệu 01 đến 06, ADR-0001 | PO, Phòng Data |
+| HG-02 | G1/G3 | Duyệt PRD, SRS, system-design và `ba/`; chốt các câu hỏi `BQ` chặn HG-03 đến HG-05 | PO, Phòng Data |
 | HG-03 | G2 | Wireframe 5 màn hình: Home, Map, Itinerary, Place, Guide | HG-02 |
 | HG-04 | G4 | Migration `V2`: nội dung, nguồn, media, tài khoản CMS, nhật ký | HG-02 |
 | HG-05 | G4/G5 | CMS: đăng nhập, phân quyền, soạn, duyệt, publish, nhật ký | HG-04 |

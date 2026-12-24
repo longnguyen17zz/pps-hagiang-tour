@@ -1,4 +1,4 @@
-# 01. Project Charter
+# Project Charter
 
 **Trạng thái: DRAFT, chờ PO duyệt**
 
@@ -29,7 +29,7 @@ Tuần 1 bắt đầu 04/01/2027. Go-live mục tiêu **14/03/2027** (cuối tu�
 
 ## Điều kiện go-live
 
-1. Mọi hạng mục P0 trong [checklist QA](qa-checklist.md) đạt và có bằng chứng.
+1. Mọi hạng mục P0 trong [checklist QA](../production-checklist.md) đạt và có bằng chứng.
 2. Đã diễn tập khôi phục backup và rollback.
 3. Có ý kiến pháp lý cho danh sách bên dưới.
 4. PO xác nhận bằng văn bản.

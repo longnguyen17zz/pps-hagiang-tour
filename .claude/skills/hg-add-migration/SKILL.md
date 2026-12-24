@@ -7,7 +7,7 @@ disable-model-invocation: true
 Tạo migration cho: $ARGUMENTS
 
 1. Liệt kê `backend/src/main/resources/db/migration/` và lấy số `V{n}` lớn nhất. Kiểm tra cả các PR đang mở để không trùng số.
-2. Đối chiếu bảng, cột trong `docs/05-data-dictionary-erd.md`. Tài liệu còn `DRAFT` hoặc chưa có bảng đó thì dừng và hỏi PO.
+2. Đối chiếu bảng, cột trong `docs/ba/data-dictionary-erd.md`. Tài liệu còn `DRAFT` hoặc chưa có bảng đó thì dừng và hỏi PO.
 3. Tạo `V{n+1}__mo_ta_ngan.sql`: snake_case, không dấu. Không sửa migration đã merge.
 4. Nội dung:
    - Dòng đầu là comment nêu mã yêu cầu và lý do.

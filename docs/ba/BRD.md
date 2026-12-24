@@ -1,4 +1,4 @@
-# 02. BRD – Yêu cầu nghiệp vụ
+# BRD – Yêu cầu nghiệp vụ
 
 **Trạng thái: DRAFT, chờ PO duyệt**
 
@@ -6,14 +6,7 @@
 
 Người đi Hà Giang cần biết đi đâu, đi đường nào, mất bao lâu và cần chuẩn bị gì. Thông tin hiện nằm rải rác, thường không rõ nguồn và không rõ còn đúng hay không. Website giải quyết bằng thông tin có nguồn, có ngày kiểm tra và không gắn với việc bán tour.
 
-## Người dùng (giả định, cần kiểm chứng ở bước UX test)
-
-| Nhóm | Nhu cầu chính |
-|---|---|
-| Khách quốc tế tự đi, đọc tiếng Anh | Lịch trình theo ngày, đường đi, an toàn, giấy tờ |
-| Khách Việt tự đi | Địa điểm, mùa đẹp, chỗ ở, thuê xe |
-| Biên tập viên (Phòng Data) | Nhập, cập nhật và biết nội dung nào sắp quá hạn |
-| Người duyệt | Kiểm tra nguồn, quyền ảnh, rồi xuất bản |
+Nhóm người dùng: xem [PRD](../PRD.md).
 
 ## Yêu cầu
 
