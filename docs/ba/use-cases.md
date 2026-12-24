@@ -49,6 +49,8 @@ flowchart LR
     H --> W
 ```
 
+Ba vai trò CMS đều bắt đầu từ UC-20 (đăng nhập).
+
 | Mã | Use case | Tác nhân | Yêu cầu | Ưu tiên |
 |---|---|---|---|---|
 | UC-10 | Bắt đầu từ trang chủ | Người đọc | FR-WEB-05 | P0 |
