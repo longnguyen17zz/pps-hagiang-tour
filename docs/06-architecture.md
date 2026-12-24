@@ -1,0 +1,53 @@
+# 06. Kiến trúc kỹ thuật
+
+**Trạng thái: DRAFT, chờ PO duyệt.** Phần "Đã dựng" mô tả code đang có.
+
+```mermaid
+flowchart LR
+    V[Người đọc] --> N[Nginx + TLS]
+    E[Biên tập viên] --> N
+    N --> F[Next.js]
+    N --> B[Spring Boot: API + CMS]
+    F --> B
+    B --> P[(PostgreSQL + PostGIS)]
+    B --> R[(Redis)]
+    B --> O[Object storage + CDN]
+    V --> O
+    V --> T[Tile bản đồ]
+```
+
+## Đã dựng
+
+- Backend Spring Boot 4.2, Java 21, chạy UTC. Mặc định từ chối mọi endpoint, chỉ mở health check. Lỗi không trả chi tiết nội bộ.
+- Flyway quản lý schema, `V1` bật PostGIS. Hibernate chỉ đối chiếu schema.
+- Frontend Next.js 16 với một trang tạm, đặt `noindex` đến khi go-live.
+- Docker Compose cho dev; CI chạy test backend trên PostGIS và Redis thật.
+
+## Đề xuất
+
+**Module backend** (một ứng dụng, chia theo package): `content`, `media`, `region`, `cms` (tài khoản, quyền, nhật ký), `visitor` (P1).
+
+**API công khai**, chỉ đọc và chỉ trả nội dung `PUBLISHED`:
+
+| Endpoint | Tham số |
+|---|---|
+| `GET /api/v1/regions` | locale |
+| `GET /api/v1/places`, `/places/{slug}` | locale, region, category, page |
+| `GET /api/v1/itineraries`, `/itineraries/{slug}` | locale, days |
+| `GET /api/v1/map/features` | bbox, locale (GeoJSON) |
+| `GET /api/v1/services` | locale, region, category |
+| `GET /api/v1/guides`, `/guides/{slug}` | locale, topic |
+| `GET /api/v1/sitemap-entries` | |
+
+Lỗi trả theo RFC 9457 (`application/problem+json`). Hợp đồng chi tiết sinh từ code bằng springdoc.
+
+**Hai hệ thống đăng nhập.** CMS dùng phiên lưu ở Redis, cookie HttpOnly và CSRF. Khách (P1) dùng JWT ngắn hạn kèm refresh token xoay vòng. Hai chuỗi bảo mật tách riêng nên token khách không vào được CMS.
+
+**Cache.** Backend cache dữ liệu đọc nhiều ở Redis. Khi publish hoặc unpublish, sau khi transaction commit, backend xóa khóa liên quan và gọi Next.js làm mới trang qua endpoint nội bộ có secret. Mọi cache có TTL để tự phục hồi nếu một lệnh xóa bị lỗi.
+
+**Deploy.** Một VPS chạy Docker Compose sau Nginx, có staging tách riêng. GitHub Actions build image theo SHA; staging và production là hai environment, production cần PO duyệt. Rollback là chạy lại image trước đó, nên migration phải tương thích ngược.
+
+## Quyết định
+
+- [ADR-0001: Giao diện CMS](adr/0001-cms.md)
+- [ADR-0002: Nền bản đồ](adr/0002-map.md)
