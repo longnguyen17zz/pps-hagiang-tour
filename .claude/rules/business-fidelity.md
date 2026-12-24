@@ -10,14 +10,14 @@ paths:
 
 ## Trước khi viết logic nghiệp vụ
 
-1. Tìm mã yêu cầu (`FR-xx`, `NFR-xx`) trong `docs/03-srs.md` và tiêu chí nghiệm thu của nó.
-2. Đối chiếu bảng, cột, enum trong `docs/05-data-dictionary-erd.md`. Dùng đúng tên và kiểu.
+1. Tìm mã yêu cầu (`FR-*`, `NFR-*`) trong `docs/SRS.md`, use case trong `docs/ba/use-cases.md`, và xem `docs/ba/decisions.md` có câu hỏi `BQ-xx` nào còn chặn không.
+2. Đối chiếu bảng, cột, enum trong `docs/ba/data-dictionary-erd.md`. Dùng đúng tên và kiểu.
 3. Xem trạng thái ở đầu file. Tài liệu còn `DRAFT` thì hỏi PO, chưa code theo.
-4. Ghi mã yêu cầu trong Javadoc của method Service, ví dụ `/** FR-07: publish nội dung. */`
+4. Ghi mã yêu cầu trong Javadoc của method Service, ví dụ `/** FR-CMS-02, UC-04: publish nội dung. */`
 
 ## Khi thiếu hoặc mâu thuẫn thông tin
 
-Dừng lại và hỏi, nêu rõ đang thiếu gì. Không tự chọn giá trị "nghe hợp lý", không tự thêm trạng thái, cột hay bước duyệt. Khi PO chốt quy tắc mới, cập nhật `docs/` trong cùng PR.
+Dừng lại và hỏi, nêu rõ đang thiếu gì. Không tự chọn giá trị "nghe hợp lý", không tự thêm trạng thái, cột hay bước duyệt. Khi PO chốt quy tắc mới, ghi thành `D-xx` trong `docs/ba/decisions.md` và cập nhật tài liệu liên quan trong cùng PR.
 
 ## Luôn đúng ở giai đoạn 1
 
