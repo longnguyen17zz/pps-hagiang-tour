@@ -26,7 +26,7 @@ D-01 đến D-08 theo brief triển khai. Từ D-09 theo trao đổi với PO ng
 | Mã | Câu hỏi | Người trả lời | Chặn | Đề xuất |
 |---|---|---|---|---|
 | BQ-03 | ERD và mẫu CSV bàn giao đã khớp dữ liệu thực địa chưa? | Phòng Data | HG-04, HG-08 | |
-| BQ-05 | Dùng nguồn tile bản đồ nào? | PO | HG-10 | Thử PMTiles trước, xem [ADR-0002](../adr/0002-map.md) |
+| BQ-05 | Dùng nguồn tile bản đồ nào? | PO | HG-10 | OpenFreeMap khi phát triển, thử PMTiles cho production, xem [ADR-0002](../adr/0002-map.md) |
 | BQ-06 | Sáu câu hỏi pháp lý trong [charter](charter.md) | Luật sư | HG-10, HG-14 | |
 | BQ-07 | Tên, logo, màu và phong cách thiết kế? | PO | HG-03 | |
 | BQ-08 | RPO 24 giờ và RTO 4 giờ có phù hợp không? | PO | HG-11 | |
