@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:fragment="page(title, content)">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title th:text="${title} + ' | CMS Hà Giang'">CMS Hà Giang</title>
+  <link rel="stylesheet" th:href="@{/cms/assets/cms.css}">
+</head>
+<body>
+  <header th:if="${me != null}">
+    <strong>CMS Hà Giang</strong>
+    <nav aria-label="Menu chính">
+      <a th:href="@{/cms}">Trang chính</a>
+      <a th:if="${me.has('ADMIN')}" th:href="@{/cms/users}">Tài khoản</a>
+      <a th:if="${me.has('ADMIN') or me.has('PUBLISHER')}" th:href="@{/cms/audit}">Nhật ký</a>
+    </nav>
+    <form method="post" th:action="@{/cms/logout}">
+      <span th:text="${me.email}">email</span>
+      <button class="plain">Đăng xuất</button>
+    </form>
+  </header>
+  <main>
+    <h1 th:text="${title}">Tiêu đề</h1>
+    <th:block th:replace="${content}"/>
+  </main>
+</body>
+</html>

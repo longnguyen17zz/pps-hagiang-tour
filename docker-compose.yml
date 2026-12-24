@@ -37,6 +37,9 @@ services:
       REDIS_HOST: redis
       REDIS_PASSWORD: ${REDIS_PASSWORD}
       API_DOCS_ENABLED: ${API_DOCS_ENABLED:-false}
+      CMS_COOKIE_SECURE: "false" # plain http on localhost
+      CMS_BOOTSTRAP_ADMIN_EMAIL: ${CMS_BOOTSTRAP_ADMIN_EMAIL:-}
+      CMS_BOOTSTRAP_ADMIN_PASSWORD: ${CMS_BOOTSTRAP_ADMIN_PASSWORD:-}
     ports: ["127.0.0.1:8080:8080"]
     depends_on:
       db: { condition: service_healthy }

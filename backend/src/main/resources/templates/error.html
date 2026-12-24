@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Không mở được trang</title>
+</head>
+<body>
+  <h1 th:text="${status == 404 ? 'Không tìm thấy trang' : 'Có lỗi xảy ra'}">Có lỗi xảy ra</h1>
+  <p>Hãy quay lại trang trước và thử lần nữa.</p>
+</body>
+</html>

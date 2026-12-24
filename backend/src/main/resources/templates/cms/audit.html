@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{cms/layout :: page('Nhật ký', ~{::section})}">
+<body>
+<section>
+  <form method="get" th:action="@{/cms/audit}" class="filters">
+    <label>Email người thao tác <input name="actor" th:value="${f.actor}"></label>
+    <label>Thao tác <select name="action">
+      <option value="">Tất cả</option>
+      <option th:each="a : ${actions}" th:value="${a}" th:text="${a}" th:selected="${a == f.action}">LOGIN</option>
+    </select></label>
+    <label>Từ ngày <input type="date" name="from" th:value="${f.from}"></label>
+    <label>Đến ngày <input type="date" name="to" th:value="${f.to}"></label>
+    <button>Lọc</button>
+  </form>
+  <p th:if="${#lists.isEmpty(entries)}">Không có dòng nào khớp bộ lọc.</p>
+  <div class="scroll" th:unless="${#lists.isEmpty(entries)}">
+  <table>
+    <thead><tr><th>Lúc</th><th>Ai</th><th>Thao tác</th><th>Đối tượng</th><th>Thay đổi</th></tr></thead>
+    <tbody>
+      <tr th:each="e : ${entries}">
+        <td th:text="${#temporals.format(e.localTime, 'dd/MM/yyyy HH:mm:ss')}">lúc</td>
+        <td th:text="${e.actor ?: 'Hệ thống'}">ai</td>
+        <td th:text="${e.action}">LOGIN</td>
+        <td><span th:text="${e.entity}">cms_user</span><br><small th:text="${e.entityId}">id</small></td>
+        <td><details th:if="${e.before != null or e.after != null}"><summary>Xem</summary>
+          <p>Trước</p><pre th:text="${e.before ?: 'Không có'}">{}</pre>
+          <p>Sau</p><pre th:text="${e.after ?: 'Không có'}">{}</pre></details></td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <nav aria-label="Phân trang">
+    <a th:if="${page > 0}" th:href="@{/cms/audit(actor=${f.actor},action=${f.action},from=${f.from},to=${f.to},page=${page - 1})}">Mới hơn</a>
+    <a th:if="${hasNext}" th:href="@{/cms/audit(actor=${f.actor},action=${f.action},from=${f.from},to=${f.to},page=${page + 1})}">Cũ hơn</a>
+  </nav>
+</section>
+</body>
+</html>

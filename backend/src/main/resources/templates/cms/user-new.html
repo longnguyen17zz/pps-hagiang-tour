@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{cms/layout :: page('Thêm tài khoản', ~{::section})}">
+<body>
+<section>
+  <form method="post" th:action="@{/cms/users}" th:object="${form}" class="narrow">
+    <label>Email <input type="email" name="email" th:value="*{email}" maxlength="254" required></label>
+    <p class="error" role="alert" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Lỗi</p>
+    <fieldset>
+      <legend>Vai trò</legend>
+      <label class="check" th:each="r : ${allRoles}">
+        <input type="checkbox" name="roles" th:value="${r}" th:checked="${form.roles != null and form.roles.contains(r)}">
+        <span th:text="${r}">EDITOR</span></label>
+    </fieldset>
+    <p class="error" role="alert" th:if="${#fields.hasErrors('roles')}" th:errors="*{roles}">Lỗi</p>
+    <button>Tạo tài khoản</button>
+  </form>
+</section>
+</body>
+</html>
