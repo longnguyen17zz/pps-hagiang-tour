@@ -9,6 +9,10 @@
 - Tài khoản khách và tài khoản CMS là hai hệ thống riêng.
 - Không xây tính năng của giai đoạn 2 và 3.
 
+## Quy tắc chi tiết
+
+Đọc file tương ứng trong `.claude/rules/` trước khi sửa backend, frontend hoặc test. Claude Code tự nạp các file này; công cụ khác cần tự mở.
+
 ## Cách làm việc
 
 - Mỗi task: ticket, tiêu chí nghiệm thu, code, test, tự review, PR. Phạm vi thay đổi giữa chừng thì dừng và hỏi PO.
