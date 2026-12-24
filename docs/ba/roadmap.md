@@ -18,4 +18,5 @@ Mã `HG-xx` là mã tạm. Cần file WBS gốc để đối chiếu với mã T
 | HG-12 | G6/G7 | SEO, Core Web Vitals, analytics có đồng ý | Domain, GSC, GA4 |
 | HG-13 | G7/G8 | QA, bảo mật, UAT, diễn tập khôi phục và rollback | HG-05 đến HG-12 |
 | HG-14 | G9 | Go-live | Xác nhận của PO, pháp lý (T60) |
-| HG-15 | G10 | P1: tài khoản khách, lưu và chia sẻ lộ trình | HG-07 |
+| HG-15 | G10 | P1: tài khoản khách, lưu và chia sẻ lộ trình, quản trị hồ sơ và lộ trình khách | HG-05, HG-16 |
+| HG-16 | G4/G5 | Tự lập và xuất lộ trình trong trình duyệt | HG-09, BQ-18 |

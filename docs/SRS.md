@@ -9,6 +9,7 @@
 | v0.3 | 2026-12-24 | D-09 đến D-12: duyệt một bước theo quyền, duyệt theo lô, bảy khu vực, hạn kiểm tra để trống được |
 | v0.4 | 2026-12-24 | D-13, D-14: trang khu vực, xe khách, bảng tháng, hỏi đáp, nguồn ảnh |
 | v0.5 | 2026-12-24 | Theo bộ use case mới: thêm trang chủ, đăng nhập và tài khoản CMS, quản lý nguồn và khu vực, tìm kiếm trong CMS |
+| v0.6 | 2026-12-24 | D-16: tìm kiếm, tự lập và xuất lộ trình, CRUD, quản lý hồ sơ và lộ trình khách |
 
 ## 1. Thuật ngữ
 
@@ -29,6 +30,7 @@ Người đọc và khách có tài khoản (P1) thuộc web công khai. CMS có
 | Quản lý ảnh, nguồn, khu vực, làng | ✓ | ✓ | |
 | Publish, unpublish, khôi phục phiên bản | | ✓ | |
 | Quản lý tài khoản, vai trò | | | ✓ |
+| Quản lý hồ sơ khách, lộ trình khách (P1) | | | ✓ |
 | Xem nhật ký | | ✓ | ✓ |
 
 Một người có thể giữ nhiều vai trò. PUBLISHER được duyệt cả bài do mình soạn; nhật ký luôn ghi người gửi và người duyệt ([D-10](ba/decisions.md)).
@@ -74,6 +76,7 @@ Một người có thể giữ nhiều vai trò. PUBLISHER được duyệt cả
 | FR-WEB-03 Đo lường | Không tải script khi chưa có đồng ý. Rút lại đồng ý được |
 | FR-WEB-04 Nguồn ảnh | Liệt kê tác giả và giấy phép của mọi ảnh đang hiển thị |
 | FR-WEB-05 Trang chủ | Bảy khu vực theo thứ tự đường đi, lịch trình theo số ngày, cẩm nang nên đọc trước. Mục chưa có nội dung thì ẩn |
+| FR-WEB-06 Tìm kiếm | Tìm khu vực, địa điểm, lịch trình, dịch vụ, cẩm nang đã publish, kể cả gõ không dấu. Có giới hạn tần suất |
 
 ### CMS
 
@@ -89,14 +92,21 @@ Một người có thể giữ nhiều vai trò. PUBLISHER được duyệt cả
 | FR-CMS-08 Tài khoản CMS | ADMIN tạo, khóa, gán vai trò, cấp liên kết đặt mật khẩu dùng một lần. Thay đổi có hiệu lực ngay. Không bỏ được ADMIN cuối cùng |
 | FR-CMS-09 Nguồn, khu vực, làng | Thêm, sửa, gắn vào nội dung. Không xóa được mục đang được dùng |
 | FR-CMS-10 Danh sách nội dung | Lọc theo loại, trạng thái, khu vực, người soạn; tìm theo tiêu đề, kể cả không dấu |
+| FR-CMS-11 Xóa, lưu trữ | Chỉ xóa hẳn bản nháp chưa từng publish; còn lại lưu trữ và khôi phục được. Không xóa mục đang được dùng |
+| FR-CMS-12 Hồ sơ khách (P1) | ADMIN tìm, xem, sửa tên hiển thị, khóa, xóa theo yêu cầu kèm lý do. Mọi lần truy cập có nhật ký |
+| FR-CMS-13 Lộ trình khách (P1) | ADMIN xem, thu hồi chia sẻ, xóa kèm lý do; xem thống kê gộp. Không sửa thay khách |
 
-### Tài khoản khách (P1)
+### Lộ trình và tài khoản khách
+
+FR-ACC-01 đến 03 là P1. FR-ACC-04 và 05 dùng được khi chưa đăng nhập, đề xuất P0 ([BQ-18](ba/decisions.md)).
 
 | Mã | Tiêu chí nghiệm thu |
 |---|---|
-| FR-ACC-01 Tài khoản | Đăng ký bằng email có xác thực, đăng nhập, xóa tài khoản |
+| FR-ACC-01 Tài khoản | Đăng ký bằng email có xác thực, đăng nhập, quên mật khẩu, sửa hồ sơ, xóa tài khoản |
 | FR-ACC-02 Lưu lộ trình | Chỉ chủ tài khoản xem và sửa được |
 | FR-ACC-03 Chia sẻ | Tạo và thu hồi liên kết chỉ đọc. Trang chia sẻ không lộ email, không được lập chỉ mục |
+| FR-ACC-04 Tự lập lộ trình | Tạo trống hoặc sao chép lịch trình gợi ý; thêm địa điểm, dịch vụ vào từng ngày; đổi thứ tự, ghi chú. Chưa đăng nhập thì lưu trong trình duyệt |
+| FR-ACC-05 Xuất lộ trình | Bản gọn để in hoặc lưu PDF, có ngày kiểm tra và câu lưu ý |
 
 ## 5. Yêu cầu phi chức năng
 
@@ -113,13 +123,15 @@ Một người có thể giữ nhiều vai trò. PUBLISHER được duyệt cả
 
 | Yêu cầu nghiệp vụ | SRS | Use case | Ticket |
 |---|---|---|---|
-| BR-01 | FR-WEB-05, FR-REGION-01, FR-PLACE-01, 02, FR-GUIDE-01, 02 | UC-01, UC-10, UC-11, UC-14 | HG-07, HG-09 |
+| BR-01 | FR-WEB-05, 06, FR-REGION-01, FR-PLACE-01, 02, FR-GUIDE-01, 02 | UC-01, UC-10, UC-11, UC-14, UC-30 | HG-07, HG-09 |
 | BR-02 | FR-ITIN-01, 02, FR-MAP-01, 02 | UC-02, UC-15, UC-23 | HG-05, HG-07, HG-09, HG-10 |
 | BR-03 | FR-PLACE-02, FR-SVC-01, FR-CMS-04, 09 | UC-17, UC-25, UC-27 | HG-05, HG-09 |
 | BR-04 | FR-WEB-01 | UC-16 | HG-09 |
-| BR-05 | FR-CMS-01, 02, 03, 06, 07, 08, 09, 10 | UC-03, UC-04, UC-05, UC-06, UC-20, UC-21, UC-22, UC-26, UC-28, UC-40 | HG-05, HG-07, HG-08 |
+| BR-05 | FR-CMS-01, 02, 03, 06, 07, 08, 09, 10, 11 | UC-03, UC-04, UC-05, UC-06, UC-20, UC-21, UC-22, UC-26, UC-28, UC-29, UC-40 | HG-05, HG-07, HG-08 |
 | BR-06 | FR-CMS-02, 04, 05, FR-WEB-04 | UC-04, UC-17, UC-24, UC-27 | HG-06, HG-09 |
 | BR-07 | FR-SVC-01, 02, 03 | UC-12, UC-13 | HG-07, HG-09 |
 | BR-08 | FR-WEB-02 | UC-19, UC-40 | HG-12 |
 | BR-09 | FR-WEB-03, NFR-SEC-02 | UC-18 | HG-12 |
 | BR-10 | FR-ACC-01, 02, 03 | UC-07, UC-50, UC-51, UC-52, UC-53 | HG-15 |
+| BR-11 | FR-ACC-04, 05 | UC-54, UC-55 | HG-16 |
+| BR-12 | FR-CMS-12, 13 | UC-32, UC-33 | HG-15 |

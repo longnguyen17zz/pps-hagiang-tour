@@ -7,6 +7,7 @@
 | Màn hình | Tiếng Anh | Tiếng Việt |
 |---|---|---|
 | Trang chủ | `/en` | `/vi` |
+| Tìm kiếm | `/en/search` | `/vi/tim-kiem` |
 | Khu vực | `/en/regions/{slug}` | `/vi/khu-vuc/{slug}` |
 | Danh sách địa điểm | `/en/places` | `/vi/dia-diem` |
 | Chi tiết địa điểm | `/en/places/{slug}` | `/vi/dia-diem/{slug}` |
@@ -18,6 +19,7 @@
 | Cẩm nang | `/en/guides`, `/en/guides/{slug}` | `/vi/cam-nang`, `/vi/cam-nang/{slug}` |
 | Giới thiệu, nguồn dữ liệu, quyền riêng tư, liên hệ | `/en/about`, ... | `/vi/gioi-thieu`, ... |
 | Nguồn ảnh | `/en/photo-credits` | `/vi/nguon-anh` |
+| Tự lập lộ trình | `/en/plan` | `/vi/lap-lo-trinh` |
 | P1: lộ trình của tôi, liên kết chia sẻ | `/en/my-trips`, `/en/s/{token}` | `/vi/lo-trinh-cua-toi`, `/vi/s/{token}` |
 
 Menu chính: Địa điểm, Lịch trình, Bản đồ, Cẩm nang, Dịch vụ.
@@ -26,7 +28,7 @@ Menu chính: Địa điểm, Lịch trình, Bản đồ, Cẩm nang, Dịch vụ
 
 - `/` chuyển đến `/en` hoặc `/vi` theo ngôn ngữ trình duyệt, mặc định `/en`.
 - Đổi slug thì tạo chuyển hướng 301 từ slug cũ.
-- URL có bộ lọc trỏ canonical về trang danh sách gốc. CMS, `/my-trips` và `/s/` đặt `noindex`.
+- URL có bộ lọc trỏ canonical về trang danh sách gốc. CMS, tìm kiếm, tự lập lộ trình, `/my-trips` và `/s/` đặt `noindex`.
 - Mỗi từ khóa chính ứng với một URL duy nhất.
 
 ## Tên gọi hành chính

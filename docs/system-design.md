@@ -38,6 +38,7 @@ flowchart LR
 | `GET /api/v1/services` | locale, region, locality, category, subtype |
 | `GET /api/v1/transport-routes` | locale, origin, destination |
 | `GET /api/v1/guides`, `/guides/{slug}` | locale, topic |
+| `GET /api/v1/search` | locale, q, kind, region |
 | `GET /api/v1/sitemap-entries` | |
 
 Lỗi trả theo RFC 9457 (`application/problem+json`). Hợp đồng chi tiết sinh từ code bằng springdoc.
