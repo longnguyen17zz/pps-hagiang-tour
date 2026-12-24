@@ -1,6 +1,10 @@
 .env
 .env.*
 !.env.example
+# Claude Code: per-person or runtime files
+.claude/settings.local.json
+.claude/worktrees/
+.claude/scheduled_tasks.lock
 .idea/
 .vscode/
 .DS_Store
