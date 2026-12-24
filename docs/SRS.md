@@ -8,6 +8,7 @@
 | v0.2 | 2026-12-24 | Đổi mã yêu cầu theo phân hệ, thêm ma trận truy vết, FR-CMS-05 và FR-CMS-06 |
 | v0.3 | 2026-12-24 | D-09 đến D-12: duyệt một bước theo quyền, duyệt theo lô, bảy khu vực, hạn kiểm tra để trống được |
 | v0.4 | 2026-12-24 | D-13, D-14: trang khu vực, xe khách, bảng tháng, hỏi đáp, nguồn ảnh |
+| v0.5 | 2026-12-24 | Theo bộ use case mới: thêm trang chủ, đăng nhập và tài khoản CMS, quản lý nguồn và khu vực, tìm kiếm trong CMS |
 
 ## 1. Thuật ngữ
 
@@ -25,6 +26,7 @@ Người đọc và khách có tài khoản (P1) thuộc web công khai. CMS có
 | Thao tác | EDITOR | PUBLISHER | ADMIN |
 |---|---|---|---|
 | Tạo, sửa nháp, gửi duyệt, nhập CSV | ✓ | ✓ | |
+| Quản lý ảnh, nguồn, khu vực, làng | ✓ | ✓ | |
 | Publish, unpublish, khôi phục phiên bản | | ✓ | |
 | Quản lý tài khoản, vai trò | | | ✓ |
 | Xem nhật ký | | ✓ | ✓ |
@@ -71,6 +73,7 @@ Một người có thể giữ nhiều vai trò. PUBLISHER được duyệt cả
 | FR-WEB-02 SEO | Canonical, hreflang, dữ liệu có cấu trúc. Sitemap chỉ có trang đã publish |
 | FR-WEB-03 Đo lường | Không tải script khi chưa có đồng ý. Rút lại đồng ý được |
 | FR-WEB-04 Nguồn ảnh | Liệt kê tác giả và giấy phép của mọi ảnh đang hiển thị |
+| FR-WEB-05 Trang chủ | Bảy khu vực theo thứ tự đường đi, lịch trình theo số ngày, cẩm nang nên đọc trước. Mục chưa có nội dung thì ẩn |
 
 ### CMS
 
@@ -82,6 +85,10 @@ Một người có thể giữ nhiều vai trò. PUBLISHER được duyệt cả
 | FR-CMS-04 Nhắc hạn | Liệt kê ảnh sắp hết quyền, và nội dung quá hạn kiểm tra nếu có đặt hạn. Chỉ nhắc, không tự gỡ bài |
 | FR-CMS-05 Media | Chỉ nhận ảnh đúng định dạng và trong giới hạn dung lượng. Bắt buộc tác giả, giấy phép, tình trạng đồng ý |
 | FR-CMS-06 Nhập CSV | Dữ liệu vào ở trạng thái `DRAFT`. Dòng lỗi bị từ chối kèm số dòng và lý do, dòng đúng vẫn được nhập |
+| FR-CMS-07 Đăng nhập | Phiên lưu ở máy chủ, đăng xuất hủy phiên ngay. Báo lỗi không cho biết email có tồn tại không. Sai nhiều lần thì tạm khóa |
+| FR-CMS-08 Tài khoản CMS | ADMIN tạo, khóa, gán vai trò, cấp liên kết đặt mật khẩu dùng một lần. Thay đổi có hiệu lực ngay. Không bỏ được ADMIN cuối cùng |
+| FR-CMS-09 Nguồn, khu vực, làng | Thêm, sửa, gắn vào nội dung. Không xóa được mục đang được dùng |
+| FR-CMS-10 Danh sách nội dung | Lọc theo loại, trạng thái, khu vực, người soạn; tìm theo tiêu đề, kể cả không dấu |
 
 ### Tài khoản khách (P1)
 
@@ -106,13 +113,13 @@ Một người có thể giữ nhiều vai trò. PUBLISHER được duyệt cả
 
 | Yêu cầu nghiệp vụ | SRS | Use case | Ticket |
 |---|---|---|---|
-| BR-01 | FR-REGION-01, FR-PLACE-01, 02, FR-GUIDE-01, 02 | UC-01 | HG-07, HG-09 |
-| BR-02 | FR-ITIN-01, 02, FR-MAP-01, 02 | UC-02 | HG-07, HG-09, HG-10 |
-| BR-03 | FR-PLACE-02, FR-SVC-01, FR-CMS-04 | UC-01, UC-05 | HG-05, HG-09 |
-| BR-04 | FR-WEB-01 | UC-01 | HG-09 |
-| BR-05 | FR-CMS-01, 02, 03, 06 | UC-03, UC-04, UC-05, UC-06 | HG-05, HG-08 |
-| BR-06 | FR-CMS-02, 04, 05, FR-WEB-04 | UC-04 | HG-06 |
-| BR-07 | FR-SVC-01, 02, 03 | UC-01 | HG-07, HG-09 |
-| BR-08 | FR-WEB-02 | | HG-12 |
-| BR-09 | FR-WEB-03, NFR-SEC-02 | | HG-12 |
-| BR-10 | FR-ACC-01, 02, 03 | UC-07 | HG-15 |
+| BR-01 | FR-WEB-05, FR-REGION-01, FR-PLACE-01, 02, FR-GUIDE-01, 02 | UC-01, UC-10, UC-11, UC-14 | HG-07, HG-09 |
+| BR-02 | FR-ITIN-01, 02, FR-MAP-01, 02 | UC-02, UC-15, UC-23 | HG-05, HG-07, HG-09, HG-10 |
+| BR-03 | FR-PLACE-02, FR-SVC-01, FR-CMS-04, 09 | UC-17, UC-25, UC-27 | HG-05, HG-09 |
+| BR-04 | FR-WEB-01 | UC-16 | HG-09 |
+| BR-05 | FR-CMS-01, 02, 03, 06, 07, 08, 09, 10 | UC-03, UC-04, UC-05, UC-06, UC-20, UC-21, UC-22, UC-26, UC-28, UC-40 | HG-05, HG-07, HG-08 |
+| BR-06 | FR-CMS-02, 04, 05, FR-WEB-04 | UC-04, UC-17, UC-24, UC-27 | HG-06, HG-09 |
+| BR-07 | FR-SVC-01, 02, 03 | UC-12, UC-13 | HG-07, HG-09 |
+| BR-08 | FR-WEB-02 | UC-19, UC-40 | HG-12 |
+| BR-09 | FR-WEB-03, NFR-SEC-02 | UC-18 | HG-12 |
+| BR-10 | FR-ACC-01, 02, 03 | UC-07, UC-50, UC-51, UC-52, UC-53 | HG-15 |

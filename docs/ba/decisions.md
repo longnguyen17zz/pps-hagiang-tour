@@ -34,3 +34,8 @@ D-01 đến D-08 theo brief triển khai. Từ D-09 theo trao đổi với PO ng
 | BQ-07 | Tên, logo, màu và phong cách thiết kế? | PO | HG-03 | |
 | BQ-08 | RPO 24 giờ và RTO 4 giờ có phù hợp không? | PO | HG-11 | |
 | BQ-09 | KPI tháng 1, 2, 3? | PO | HG-12 | Danh sách chỉ số trong [BRD](BRD.md) |
+| BQ-13 | Thêm bảng chuyển hướng để đường dẫn cũ tự sang đường dẫn mới khi đổi slug? | PO | HG-05, HG-07 | Có. Sitemap đã yêu cầu nhưng ERD còn thiếu |
+| BQ-14 | Ảnh đang hiển thị mà hết quyền sử dụng thì làm gì? | PO | HG-06 | Tự ẩn riêng ảnh đó, bài vẫn hiện, CMS nhắc thay ảnh |
+| BQ-15 | Web công khai có ô tìm theo từ khóa không? | PO | HG-03 | Chưa làm khi go-live, dùng bộ lọc theo khu vực và loại |
+| BQ-16 | Quy định đăng nhập CMS? | PO | HG-05 | Mật khẩu từ 12 ký tự; sai 5 lần thì khóa 15 phút; phiên hết hạn sau 8 giờ không dùng; liên kết đặt mật khẩu có hạn 24 giờ |
+| BQ-17 | Người đọc báo thông tin sai bằng cách nào? | PO | HG-09 | Hiện địa chỉ email liên hệ ở cuối trang, không làm form |
