@@ -1,6 +1,6 @@
 # Thiết kế hệ thống
 
-**Trạng thái: DRAFT, chờ PO duyệt.** Phần "Đã dựng" mô tả code đang có.
+**Trạng thái: đã được PO duyệt ngày 2026-12-24** Phần "Đã dựng" mô tả code đang có.
 
 ```mermaid
 flowchart LR
@@ -23,7 +23,7 @@ flowchart LR
 - Frontend Next.js 16 với một trang tạm, đặt `noindex` đến khi go-live.
 - Docker Compose cho dev; CI chạy test backend trên PostGIS và Redis thật.
 
-## Đề xuất
+## Thiết kế
 
 **Module backend** (một ứng dụng, chia theo package): `content`, `media`, `region`, `cms` (tài khoản, quyền, nhật ký), `visitor` (P1).
 

@@ -35,7 +35,7 @@ Người đi Hà Giang tự lập được kế hoạch chuyến đi từ một 
 | Bản đồ | Điểm, tuyến, danh sách dự phòng | P0 | FR-MAP |
 | Dịch vụ tham khảo | Danh bạ có bản đồ, xe khách, khách tự liên hệ | P0 | FR-SVC |
 | Cẩm nang | Bài viết theo chủ đề, bảng theo tháng | P0 | FR-GUIDE |
-| Lộ trình tự lập | Thêm địa điểm, dịch vụ theo ngày, xuất bản in hoặc PDF | P0 (đề xuất) | FR-ACC-04, 05 |
+| Lộ trình tự lập | Thêm địa điểm, dịch vụ theo ngày, xuất bản in hoặc PDF | P0 | FR-ACC-04, 05 |
 | Nền web | Tìm kiếm, song ngữ, SEO, đo lường có đồng ý | P0 | FR-WEB |
 | CMS | Soạn, duyệt, publish, nhật ký, media, nhập CSV | P0 | FR-CMS |
 | Tài khoản khách | Lưu và chia sẻ lộ trình; quản trị hồ sơ và lộ trình khách | P1 | FR-ACC-01 đến 03, FR-CMS-12, 13 |

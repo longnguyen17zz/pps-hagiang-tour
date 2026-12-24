@@ -32,6 +32,7 @@ erDiagram
     source ||--o{ content_source : cites
     content_item ||--o{ content_source : has
     content_item ||--o{ translation : has
+    content_item ||--o{ slug_redirect : moved_from
     content_item ||--o| place : is
     content_item ||--o| itinerary : is
     content_item ||--o| service_listing : is
@@ -143,10 +144,11 @@ Ràng buộc ở DB: `PUBLISHED` thì phải có `checked_at`, `reviewed_by` và
 
 | Bảng | Trường chính |
 |---|---|
+| slug_redirect | locale, kind, old_slug, content_id. Đường dẫn cũ trỏ tới nội dung (D-19) |
 | cms_user | email, password_hash, roles, is_active, last_login_at |
 | audit_log | actor_id, action, entity, entity_id, before, after, created_at. Ứng dụng chỉ có quyền thêm |
 | content_revision | content_id, version, snapshot (jsonb), created_by, created_at |
-| visitor (P1) | email, password_hash, email_verified_at |
+| visitor (P1) | email, password_hash, email_verified_at, display_name, locale, is_active (D-22) |
 | saved_trip (P1) | visitor_id, title, stops (jsonb) |
 | share_link (P1) | trip_id, token_hash, expires_at, revoked_at |
 

@@ -1,10 +1,10 @@
 # Use case
 
-**Trạng thái: DRAFT v0.3, chờ PO duyệt**
+**Trạng thái: đã được PO duyệt ngày 2026-12-24**
 
 - Mỗi luồng thay thế (A1, A2...) là một ca kiểm thử riêng. Tên test ghi mã, ví dụ `UC04_A1`.
 - Mã UC-01 đến UC-07 giữ từ bản đầu. SRS giữ quy tắc, file này giữ luồng; lệch nhau thì SRS đúng.
-- Chỗ ghi *(đề xuất)* là phần Phòng Dev đề nghị, PO duyệt file này nghĩa là đồng ý.
+- Chỗ ghi *(đề xuất)* do Phòng Dev đề nghị, đã được PO đồng ý khi duyệt file này.
 
 ## 1. Tác nhân
 
@@ -73,8 +73,8 @@ Ba vai trò CMS đều bắt đầu từ UC-20 (đăng nhập).
 | UC-17 | Kiểm tra nguồn và ngày | Người đọc | FR-PLACE-02, FR-WEB-04 | P0 |
 | UC-18 | Chọn cho phép đo lường | Người đọc | FR-WEB-03 | P0 |
 | UC-19 | Vào từ Google hoặc liên kết cũ | Người đọc | FR-WEB-02 | P0 |
-| UC-54 | Tự lập lộ trình | Người đọc | FR-ACC-04 | P0 *(đề xuất)* |
-| UC-55 | Xuất lộ trình | Người đọc | FR-ACC-05 | P0 *(đề xuất)* |
+| UC-54 | Tự lập lộ trình | Người đọc | FR-ACC-04 | P0 |
+| UC-55 | Xuất lộ trình | Người đọc | FR-ACC-05 | P0 |
 | UC-20 | Đăng nhập, đăng xuất CMS | EDITOR, PUBLISHER, ADMIN | FR-CMS-07 | P0 |
 | UC-21 | Quản lý tài khoản CMS | ADMIN | FR-CMS-08 | P0 |
 | UC-22 | Tìm và lọc nội dung | EDITOR, PUBLISHER | FR-CMS-10 | P0 |
@@ -261,7 +261,7 @@ Quy tắc chung cho mọi use case trong phần này:
 2. Người đọc bấm kết quả và vào thẳng trang chi tiết.
 3. Đường dẫn vị trí (breadcrumb) giúp lên khu vực hoặc danh sách.
 
-- **A1** Đường dẫn đã đổi: chuyển hướng 301 sang đường dẫn mới ([BQ-13](decisions.md)).
+- **A1** Đường dẫn đã đổi: chuyển hướng 301 sang đường dẫn mới ([D-19](decisions.md)).
 - **A2** Trang đã gỡ: 404 kèm liên kết tới danh sách cùng loại.
 - **A3** Trước go-live: mọi trang đều `noindex`.
 
@@ -320,7 +320,7 @@ T: thêm, X: xem, S: sửa, D: xóa. ADMIN chỉ có quyền ở những dòng g
 3. Đăng xuất thì phiên bị hủy ngay ở máy chủ.
 
 - **A1** Sai email hoặc mật khẩu: cùng một câu báo lỗi, không cho biết email có tồn tại không.
-- **A2** Sai quá nhiều lần: tạm khóa đăng nhập ([BQ-16](decisions.md)), có nhật ký.
+- **A2** Sai quá nhiều lần: khóa 15 phút sau 5 lần sai ([D-18](decisions.md)), có nhật ký.
 - **A3** Tài khoản bị khóa: từ chối bằng cùng câu báo lỗi như A1.
 - **A4** Hết phiên khi đang soạn: yêu cầu đăng nhập lại, không mất nội dung đang nhập.
 - **A5** Dùng token của tài khoản khách: từ chối.
@@ -526,7 +526,7 @@ T: thêm, X: xem, S: sửa, D: xóa. ADMIN chỉ có quyền ở những dòng g
 2. EDITOR kiểm tra lại, sửa ngày kiểm tra hoặc thay ảnh trên bản nháp mới, rồi gửi duyệt.
 
 - **A1** Quá hạn kiểm tra: chỉ nhắc, không tự gỡ bài (D-12).
-- **A2** Ảnh đang hiển thị thì hết quyền: xem [BQ-14](decisions.md).
+- **A2** Ảnh đang hiển thị thì hết quyền: ảnh tự ẩn, bài vẫn hiện, CMS nhắc thay ảnh ([D-20](decisions.md)).
 
 ### UC-40: Làm mới trang công khai
 

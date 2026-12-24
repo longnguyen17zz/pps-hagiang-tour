@@ -1,6 +1,6 @@
 # SRS – Đặc tả yêu cầu phần mềm
 
-**Trạng thái: DRAFT, chờ PO duyệt**
+**Trạng thái: đã được PO duyệt ngày 2026-12-24**
 
 | Phiên bản | Ngày | Nội dung |
 |---|---|---|
@@ -72,7 +72,7 @@ Một người có thể giữ nhiều vai trò. PUBLISHER được duyệt cả
 | Mã | Tiêu chí nghiệm thu |
 |---|---|
 | FR-WEB-01 Ngôn ngữ | URL riêng cho `/en` và `/vi`. Bản dịch chưa publish thì không hiện liên kết, không tạo trang trống |
-| FR-WEB-02 SEO | Canonical, hreflang, dữ liệu có cấu trúc. Sitemap chỉ có trang đã publish |
+| FR-WEB-02 SEO | Canonical, hreflang, dữ liệu có cấu trúc. Sitemap chỉ có trang đã publish. Đổi slug thì chuyển hướng 301 |
 | FR-WEB-03 Đo lường | Không tải script khi chưa có đồng ý. Rút lại đồng ý được |
 | FR-WEB-04 Nguồn ảnh | Liệt kê tác giả và giấy phép của mọi ảnh đang hiển thị |
 | FR-WEB-05 Trang chủ | Bảy khu vực theo thứ tự đường đi, lịch trình theo số ngày, cẩm nang nên đọc trước. Mục chưa có nội dung thì ẩn |
@@ -85,10 +85,10 @@ Một người có thể giữ nhiều vai trò. PUBLISHER được duyệt cả
 | FR-CMS-01 Soạn và gửi duyệt | Hai người sửa cùng lúc thì người lưu sau được báo, không ghi đè |
 | FR-CMS-02 Publish | Từ chối khi thiếu nguồn, thiếu ngày kiểm tra, hoặc ảnh thiếu quyền hay hết hạn. Nêu rõ thiếu gì. Duyệt được từng bài hoặc theo lô; bài lỗi trong lô không chặn bài đúng |
 | FR-CMS-03 Nhật ký | Ghi ai, lúc nào, làm gì, trước và sau. Không sửa, không xóa được từ CMS |
-| FR-CMS-04 Nhắc hạn | Liệt kê ảnh sắp hết quyền, và nội dung quá hạn kiểm tra nếu có đặt hạn. Chỉ nhắc, không tự gỡ bài |
+| FR-CMS-04 Nhắc hạn | Liệt kê ảnh sắp hết quyền, và nội dung quá hạn kiểm tra nếu có đặt hạn. Chỉ nhắc, không tự gỡ bài. Ảnh hết quyền thì tự ẩn riêng ảnh đó ([D-20](ba/decisions.md)) |
 | FR-CMS-05 Media | Chỉ nhận ảnh đúng định dạng và trong giới hạn dung lượng. Bắt buộc tác giả, giấy phép, tình trạng đồng ý |
 | FR-CMS-06 Nhập CSV | Dữ liệu vào ở trạng thái `DRAFT`. Dòng lỗi bị từ chối kèm số dòng và lý do, dòng đúng vẫn được nhập |
-| FR-CMS-07 Đăng nhập | Phiên lưu ở máy chủ, đăng xuất hủy phiên ngay. Báo lỗi không cho biết email có tồn tại không. Sai nhiều lần thì tạm khóa |
+| FR-CMS-07 Đăng nhập | Phiên lưu ở máy chủ, đăng xuất hủy phiên ngay. Báo lỗi không cho biết email có tồn tại không. Mật khẩu từ 12 ký tự, sai 5 lần khóa 15 phút, phiên hết hạn sau 8 giờ không dùng ([D-18](ba/decisions.md)) |
 | FR-CMS-08 Tài khoản CMS | ADMIN tạo, khóa, gán vai trò, cấp liên kết đặt mật khẩu dùng một lần. Thay đổi có hiệu lực ngay. Không bỏ được ADMIN cuối cùng |
 | FR-CMS-09 Nguồn, khu vực, làng | Thêm, sửa, gắn vào nội dung. Không xóa được mục đang được dùng |
 | FR-CMS-10 Danh sách nội dung | Lọc theo loại, trạng thái, khu vực, người soạn; tìm theo tiêu đề, kể cả không dấu |
@@ -98,7 +98,7 @@ Một người có thể giữ nhiều vai trò. PUBLISHER được duyệt cả
 
 ### Lộ trình và tài khoản khách
 
-FR-ACC-01 đến 03 là P1. FR-ACC-04 và 05 dùng được khi chưa đăng nhập, đề xuất P0 ([BQ-18](ba/decisions.md)).
+FR-ACC-01 đến 03 là P1. FR-ACC-04 và 05 dùng được khi chưa đăng nhập, có khi go-live ([D-17](ba/decisions.md)).
 
 | Mã | Tiêu chí nghiệm thu |
 |---|---|
