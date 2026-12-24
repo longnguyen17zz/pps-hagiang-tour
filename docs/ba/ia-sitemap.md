@@ -28,4 +28,6 @@ Menu chính: Địa điểm, Lịch trình, Bản đồ, Cẩm nang, Dịch vụ
 
 ## Tên gọi hành chính
 
-Từ 01/07/2025, tỉnh Hà Giang đã sáp nhập vào tỉnh Tuyên Quang và cấp huyện không còn. Du khách vẫn tìm "Ha Giang", "Đồng Văn", "Mèo Vạc". Đề xuất dùng **khu vực du lịch** (region) làm trục điều hướng và lưu địa chỉ hành chính hiện hành ở một trường riêng. PO và Phòng Data cần xác nhận danh sách khu vực.
+Từ 01/07/2025, tỉnh Hà Giang đã sáp nhập vào tỉnh Tuyên Quang và cấp huyện không còn. Du khách vẫn tìm "Ha Giang", "Đồng Văn", "Mèo Vạc". Website điều hướng theo **khu vực du lịch** và lưu địa chỉ hành chính hiện hành ở một trường riêng.
+
+Bảy khu vực, theo thứ tự đường đi ([D-11](decisions.md)): TP Hà Giang, Quản Bạ, Yên Minh, Lũng Cú, Đồng Văn, Mèo Vạc, Du Già.

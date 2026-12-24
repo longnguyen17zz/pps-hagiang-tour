@@ -28,7 +28,7 @@ Lệnh chạy nằm trong [README](../README.md). Điều kiện merge và go-li
 |---|---|
 | Phân lớp | Ảnh còn quyền, hết quyền, không rõ quyền |
 | Giá trị biên | Ảnh hết hạn đúng hôm nay; trang cuối; tọa độ ở rìa khu vực |
-| Bảng quyết định | Publish: có nguồn? có ngày kiểm tra? ảnh hợp lệ? người duyệt khác người soạn? |
+| Bảng quyết định | Publish: có nguồn? có ngày kiểm tra? ảnh hợp lệ? người gọi có quyền duyệt? |
 | Chuyển trạng thái | Cả chuyển sai: `DRAFT` thẳng sang `PUBLISHED`, sửa bài `ARCHIVED` |
 | Đoán lỗi | Tiếng Việt có dấu, emoji, chuỗi rỗng, bấm gửi hai lần, CSV có BOM |
 

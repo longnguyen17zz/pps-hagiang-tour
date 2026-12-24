@@ -19,6 +19,8 @@ erDiagram
     media_asset ||--o{ media_usage : used_in
     itinerary ||--o{ itinerary_stop : has
     place ||--o{ itinerary_stop : visited_at
+    content_item ||--o{ approval_flow : reviewed_in
+    cms_user ||--o{ approval_flow : submits_or_decides
     cms_user ||--o{ audit_log : writes
     visitor ||--o{ saved_trip : owns
     saved_trip ||--o{ share_link : shared_by
@@ -38,12 +40,23 @@ erDiagram
 | kind | enum | ✓ | PLACE, ITINERARY, SERVICE, GUIDE |
 | status | enum | ✓ | DRAFT, IN_REVIEW, PUBLISHED, ARCHIVED |
 | checked_at | date | khi publish | Ngày kiểm tra thông tin ngoài thực tế |
-| check_due_at | date | | Hạn kiểm tra lại, dùng để nhắc |
-| created_by, reviewed_by | uuid | reviewed_by khi publish | Hai người khác nhau |
+| check_due_at | date | | Hạn kiểm tra lại, để trống được, chỉ dùng để nhắc |
+| created_by, reviewed_by | uuid | reviewed_by khi publish | Có thể là cùng một người (D-10) |
 | reviewed_at, published_at | timestamptz | khi publish | |
 | version | int | ✓ | Chống ghi đè khi hai người cùng sửa |
 
-Ràng buộc ở DB: `PUBLISHED` thì phải có `checked_at`, `reviewed_by`, `reviewed_at` và `reviewed_by` khác `created_by`. Dịch vụ kiểm tra thêm phải có ít nhất một nguồn và mọi ảnh còn quyền sử dụng.
+Ràng buộc ở DB: `PUBLISHED` thì phải có `checked_at`, `reviewed_by` và `reviewed_at`. Dịch vụ kiểm tra thêm phải có ít nhất một nguồn và mọi ảnh còn quyền sử dụng.
+
+## approval_flow: mỗi lần gửi duyệt là một dòng
+
+| Trường | Kiểu | Bắt buộc | Ghi chú |
+|---|---|---|---|
+| id, content_id | uuid | ✓ | |
+| status | enum | ✓ | PENDING, APPROVED, REJECTED, CANCELLED. Mỗi nội dung có tối đa một dòng PENDING |
+| submitted_by, submitted_at | uuid, timestamptz | ✓ | |
+| approver_id, decided_at | uuid, timestamptz | khi quyết định | |
+| comment | text | khi từ chối | Lý do |
+| batch_id | uuid | | Nhóm các bài duyệt cùng lô |
 
 ## translation
 
@@ -59,7 +72,7 @@ Ràng buộc ở DB: `PUBLISHED` thì phải có `checked_at`, `reviewed_by`, `r
 
 | Bảng | Trường chính |
 |---|---|
-| region | code, name_vi, name_en, sort_order |
+| region | code, name_vi, name_en, sort_order. Dữ liệu ban đầu: HA_GIANG_CITY, QUAN_BA, YEN_MINH, LUNG_CU, DONG_VAN, MEO_VAC, DU_GIA |
 | place | category (VIEWPOINT, VILLAGE, MARKET, PASS, CAVE, HERITAGE, OTHER), region_id, location (Point), address_current, opening_note, fee_note |
 | itinerary | days, difficulty, distance_km, vehicle_note, path (LineString, có thể trống) |
 | itinerary_stop | itinerary_id, day_no, position, place_id, note, leg_distance_km, leg_minutes |

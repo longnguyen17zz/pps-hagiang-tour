@@ -6,6 +6,7 @@
 |---|---|---|
 | v0.1 | 2026-12-24 | Bản đầu |
 | v0.2 | 2026-12-24 | Đổi mã yêu cầu theo phân hệ, thêm ma trận truy vết, FR-CMS-05 và FR-CMS-06 |
+| v0.3 | 2026-12-24 | D-09 đến D-12: duyệt một bước theo quyền, duyệt theo lô, bảy khu vực, hạn kiểm tra để trống được |
 
 ## 1. Thuật ngữ
 
@@ -14,7 +15,7 @@
 | Nội dung | Địa điểm, lịch trình, dịch vụ hoặc bài cẩm nang |
 | Ngày kiểm tra (`checked_at`) | Ngày thông tin được xác nhận ngoài thực tế hoặc từ nguồn chính thức |
 | Dịch vụ tham khảo | Thông tin liên hệ của bên thứ ba; website không nhận đặt chỗ |
-| Khu vực | Vùng du lịch dùng để điều hướng, không phải đơn vị hành chính |
+| Khu vực | Một trong bảy vùng du lịch dọc cung Loop ([D-11](ba/decisions.md)), không phải đơn vị hành chính |
 
 ## 2. Vai trò
 
@@ -27,13 +28,13 @@ Người đọc và khách có tài khoản (P1) thuộc web công khai. CMS có
 | Quản lý tài khoản, vai trò | | | ✓ |
 | Xem nhật ký | | ✓ | ✓ |
 
-Một người có thể giữ nhiều vai trò. Không ai được duyệt bài do chính mình soạn ([BQ-02](ba/decisions.md)).
+Một người có thể giữ nhiều vai trò. PUBLISHER được duyệt cả bài do mình soạn; nhật ký luôn ghi người gửi và người duyệt ([D-10](ba/decisions.md)).
 
 ## 3. Vòng đời nội dung
 
 `DRAFT` → `IN_REVIEW` → `PUBLISHED` → `ARCHIVED`
 
-- Người duyệt trả bài từ `IN_REVIEW` về `DRAFT` kèm lý do.
+- Duyệt một bước. Từ chối thì bài về `DRAFT`, bắt buộc có lý do. Đề xuất đã được quyết định thì không quyết định lại được.
 - Sửa bài đang publish tạo bản nháp mới; bản công khai giữ nguyên đến khi bản mới được duyệt.
 - Unpublish có hiệu lực ngay, kể cả với cache.
 
@@ -70,9 +71,9 @@ Một người có thể giữ nhiều vai trò. Không ai được duyệt bài
 | Mã | Tiêu chí nghiệm thu |
 |---|---|
 | FR-CMS-01 Soạn và gửi duyệt | Hai người sửa cùng lúc thì người lưu sau được báo, không ghi đè |
-| FR-CMS-02 Publish | Từ chối khi thiếu nguồn, thiếu ngày kiểm tra, hoặc ảnh thiếu quyền hay hết hạn. Nêu rõ thiếu gì |
+| FR-CMS-02 Publish | Từ chối khi thiếu nguồn, thiếu ngày kiểm tra, hoặc ảnh thiếu quyền hay hết hạn. Nêu rõ thiếu gì. Duyệt được từng bài hoặc theo lô; bài lỗi trong lô không chặn bài đúng |
 | FR-CMS-03 Nhật ký | Ghi ai, lúc nào, làm gì, trước và sau. Không sửa, không xóa được từ CMS |
-| FR-CMS-04 Nhắc hạn | Liệt kê nội dung quá hạn kiểm tra và ảnh sắp hết quyền |
+| FR-CMS-04 Nhắc hạn | Liệt kê ảnh sắp hết quyền, và nội dung quá hạn kiểm tra nếu có đặt hạn. Chỉ nhắc, không tự gỡ bài |
 | FR-CMS-05 Media | Chỉ nhận ảnh đúng định dạng và trong giới hạn dung lượng. Bắt buộc tác giả, giấy phép, tình trạng đồng ý |
 | FR-CMS-06 Nhập CSV | Dữ liệu vào ở trạng thái `DRAFT`. Dòng lỗi bị từ chối kèm số dòng và lý do, dòng đúng vẫn được nhập |
 

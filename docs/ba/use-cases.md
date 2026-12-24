@@ -35,9 +35,10 @@
 **Luồng chính:** mở bài chờ duyệt → xem trước → publish → trang công khai cập nhật.
 - **A1** Thiếu nguồn hoặc ngày kiểm tra: từ chối, nêu rõ thiếu gì.
 - **A2** Ảnh thiếu quyền, thiếu đồng ý hoặc hết hạn: từ chối, nêu ảnh nào.
-- **A3** Bài do chính mình soạn: từ chối.
+- **A3** Bài đã được người khác quyết định: báo trạng thái hiện tại, không quyết định lại.
 - **A4** Trả bài: chuyển về `DRAFT`, bắt buộc có lý do.
 - **A5** EDITOR gọi publish: từ chối 403.
+- **A6** Duyệt theo lô: từng bài được kiểm tra riêng, trả danh sách bài không đạt kèm lý do.
 
 **Kết quả:** trạng thái đổi, có nhật ký, cache liên quan được xóa.
 
