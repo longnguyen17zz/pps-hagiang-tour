@@ -1,6 +1,7 @@
 package vn.hagiang.common;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
@@ -20,6 +21,8 @@ import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.dao.QueryTimeoutException;
 
 /** UC-40 step 2 and A1. A small web server stands in for Next.js. */
@@ -28,6 +31,9 @@ class PublicRefresherTests {
 	private final PublicCache cache = mock();
 
 	private final List<String> calls = new CopyOnWriteArrayList<>();
+
+	/** Next.js hangs up on a request to upgrade; this server would not notice. */
+	private final List<String> upgrades = new CopyOnWriteArrayList<>();
 
 	private final CountDownLatch hold = new CountDownLatch(1);
 
@@ -45,6 +51,7 @@ class PublicRefresherTests {
 		nextJs = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
 		nextJs.createContext("/", exchange -> {
 			calls.add(exchange.getRequestMethod() + " " + exchange.getRequestURI() + " " + exchange.getRequestHeaders().getFirst("X-Internal-Secret"));
+			upgrades.addAll(exchange.getRequestHeaders().getOrDefault("Upgrade", List.of()));
 			if (slow) {
 				try {
 					hold.await(4, TimeUnit.SECONDS);
@@ -57,7 +64,7 @@ class PublicRefresherTests {
 			exchange.close();
 		});
 		nextJs.start();
-		refresher = refresher("http://localhost:" + nextJs.getAddress().getPort() + "/refresh", "TEST-secret");
+		refresher = refresher("http://localhost:" + nextJs.getAddress().getPort() + "/refresh", "TEST-secret-0123456789");
 	}
 
 	@AfterEach
@@ -75,7 +82,15 @@ class PublicRefresherTests {
 		refresher.onChange(new PublicDataChanged());
 		verify(cache).clear();
 		awaitCalls(1);
-		assertThat(calls).containsExactly("POST /refresh TEST-secret");
+		assertThat(calls).containsExactly("POST /refresh TEST-secret-0123456789");
+		assertThat(upgrades).isEmpty();
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "short", "0123456789012345\n", "mật-khẩu-0123456789", "with space 0123456789" })
+	void badSecret_stopsTheStartWithoutBeingShown(String secret) {
+		assertThatThrownBy(() -> refresher("http://localhost", secret)).isInstanceOf(IllegalStateException.class)
+			.hasMessageNotContaining(secret.strip());
 	}
 
 	@Test

@@ -26,7 +26,7 @@ flowchart LR
 - CMS duyệt: hàng chờ, so sánh với bản công khai, publish từng bài hoặc theo lô, trả bài, gỡ bài, khôi phục phiên bản. Đường dẫn từng công khai được giữ ở `slug_redirect` (D-19).
 - API công khai: đủ các endpoint trong bảng bên dưới. Đọc qua view `public_*` nên không câu truy vấn nào quên lọc. Danh sách đầy đủ theo từng ngôn ngữ nằm trong cache, bộ lọc chạy trên đó; tìm kiếm không cache.
 - Làm mới trang công khai (UC-40): publish, gỡ bài, sửa quyền ảnh, nguồn, khu vực hoặc làng thì sau khi lưu xong, backend đổi sang một thế hệ khóa cache mới rồi gọi `POST /api/internal/revalidate` của Next.js, thử tối đa 4 lần. Xóa toàn bộ thay vì từng khóa, vì một bài có mặt ở danh sách, khu vực, lịch trình, bản đồ và sitemap; cách này cũng không để một request đang chạy dở ghi lại dữ liệu cũ.
-- Giới hạn tần suất API theo địa chỉ, mỗi phút: 300 lượt đọc, 30 lượt tìm kiếm, 1000 ảnh, đổi được trong `application.yml`. Redis chỉ giữ mã băm của địa chỉ trong một phút. Redis lỗi thì API vẫn đọc từ DB và tạm thời không giới hạn.
+- Giới hạn tần suất API theo địa chỉ, mỗi phút: 300 lượt đọc, 30 lượt tìm kiếm, 1000 ảnh, đổi được trong `application.yml`. Redis chỉ giữ mã băm của địa chỉ trong một phút. Redis lỗi thì API bỏ qua Redis 10 giây mỗi lần, đọc từ DB và tạm thời không giới hạn.
 - Frontend Next.js 16 với một trang tạm, đặt `noindex` đến khi go-live.
 - Docker Compose cho dev; CI chạy test backend trên PostGIS và Redis thật.
 

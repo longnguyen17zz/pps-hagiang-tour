@@ -5,6 +5,7 @@ import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.head;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -156,6 +157,24 @@ class PublicApiTests extends CmsContentTestBase {
 		assertThat(allPlaces("&region=MEO_VAC")).doesNotContain("TEST Đèo lọc " + tag);
 	}
 
+	@Test
+	void places_UC01_comeInPagesOf24() throws Exception {
+		for (int i = 0; i < 25; i++) {
+			published("PLACE", place("Trang " + i, "place.category", "CAVE"));
+		}
+		String filter = "/places?category=cave";
+		int total = JsonPath.<Integer>read(api(filter).andReturn().getResponse().getContentAsString(), "$.total");
+		assertThat(total).isGreaterThanOrEqualTo(25);
+		List<String> all = new ArrayList<>(titles(filter, "$.items[*].article.id"));
+		assertThat(all).hasSize(24);
+		api(filter + "&page=2").andExpect(jsonPath("$.page").value(2)).andExpect(jsonPath("$.pages").value(Math.ceilDiv(total, 24)));
+		all.addAll(titles(filter + "&page=2", "$.items[*].article.id"));
+		assertThat(all).hasSize(Math.min(48, total)).doesNotHaveDuplicates();
+		// UC-30: a group shows 20, the group on its own shows more; total always tells how many there are.
+		api("/search?q=" + tag).andExpect(jsonPath("$.groups[0].total").value(25)).andExpect(jsonPath("$.groups[0].hits.length()").value(20));
+		api("/search?kind=place&q=" + tag).andExpect(jsonPath("$.groups[0].hits.length()").value(25));
+	}
+
 	@ParameterizedTest
 	@ValueSource(strings = { "region=x", "category=x", "page=x", "page=0", "page=-1", "page=99999999999", "page=999", "region=", "page=" })
 	void places_UC01_A4_ignoreWhatMakesNoSense(String filter) throws Exception {
@@ -199,7 +218,7 @@ class PublicApiTests extends CmsContentTestBase {
 		UUID trip = published("ITINERARY", "vi.title", "TEST lịch " + tag, "itinerary.difficulty", "TEST khó", "itinerary.distanceKm", "100.5",
 				"itinerary.days[0].titleVi", "TEST ngày 1", "itinerary.days[0].meals", "LUNCH", "itinerary.days[0].overnightRegionId",
 				regionId("MEO_VAC"), "itinerary.days[0].stops[0].placeId", goes.toString(), "itinerary.days[0].stops[0].noteVi", "TEST ghi chú",
-				"itinerary.days[0].stops[1].placeId", stays.toString(), "itinerary.days[0].stops[1].suggestedTime", "08:30",
+				"itinerary.days[1].stops[0].noteVi", "TEST ăn trưa", "itinerary.days[0].stops[1].placeId", stays.toString(), "itinerary.days[0].stops[1].suggestedTime", "08:30",
 				"itinerary.days[0].stops[1].legDistanceKm", "12.5", "itinerary.days[1].titleVi", "TEST ngày 2");
 		String url = "/itineraries/" + slug(trip, "vi");
 		api(url).andExpect(jsonPath("$.schedule[0].stops[0].place.title").value("TEST Điểm gỡ " + tag));
@@ -215,7 +234,13 @@ class PublicApiTests extends CmsContentTestBase {
 			.andExpect(jsonPath("$.schedule[0].stops[1].place.slug").value(slug(stays, "vi")))
 			.andExpect(jsonPath("$.schedule[0].stops[1].place.position.lng").value(lng))
 			.andExpect(jsonPath("$.schedule[0].stops[1].suggestedTime").value("08:30:00"))
-			.andExpect(jsonPath("$.schedule[1].stops.length()").value(0));
+			.andExpect(jsonPath("$.schedule[0].stops[0].placeHidden").value(true))
+			.andExpect(jsonPath("$.schedule[0].stops[1].placeHidden").value(false))
+			.andExpect(jsonPath("$.schedule[1].stops[0].placeHidden").value(false));
+		for (String passed : List.of("dong-van", "meo-vac")) {
+			api("/search?kind=itinerary&region=" + passed + "&q=" + tag).andExpect(jsonPath("$.groups[0].total").value(1));
+		}
+		api("/search?kind=itinerary&region=quan-ba&q=" + tag).andExpect(jsonPath("$.groups.length()").value(0));
 		assertThat(titles("/itineraries?days=2", "$.items[*].article.title")).contains("TEST lịch " + tag);
 		assertThat(titles("/itineraries?days=3", "$.items[*].article.title")).doesNotContain("TEST lịch " + tag);
 		assertThat(titles("/itineraries?days=x", "$.items[*].article.title")).contains("TEST lịch " + tag);
@@ -240,9 +265,17 @@ class PublicApiTests extends CmsContentTestBase {
 		int stays = JsonPath.<Integer>read(api(url).andReturn().getResponse().getContentAsString(), "$.stays");
 		published("SERVICE", service("STAY", "TEST nhà nghỉ " + tag, "regionId", yenMinh));
 		create("SERVICE", ready(service("STAY", "TEST nháp " + tag, "regionId", yenMinh)));
+		published("ITINERARY", "vi.title", "TEST lịch " + tag, "itinerary.days[0].titleVi", "TEST", "itinerary.days[0].overnightRegionId", yenMinh);
+		String before = api(url).andReturn().getResponse().getContentAsString();
+		assertThat(JsonPath.<List<String>>read(before, "$.itineraries[*].article.title")).contains("TEST lịch " + tag);
+		published("PLACE", place("Hang", "regionId", yenMinh));
+		published("SERVICE", service("FOOD", "TEST quán " + tag, "regionId", yenMinh));
+		api(url).andExpect(jsonPath("$.places").value(JsonPath.<Integer>read(before, "$.places") + 1))
+			.andExpect(jsonPath("$.foodPlaces").value(JsonPath.<Integer>read(before, "$.foodPlaces") + 1));
 		api(url).andExpect(jsonPath("$.stays").value(stays + 1)).andExpect(jsonPath("$.region.code").value("YEN_MINH"));
 		String card = "$.items[?(@.region.code=='YEN_MINH')]";
-		api("/regions").andExpect(jsonPath("$.items.length()").value(7)).andExpect(jsonPath("$.items[0].region.code").value("HA_GIANG_CITY"))
+		api("/regions").andExpect(jsonPath("$.items.length()").value(7)).andExpect(jsonPath("$.items[*].region.code")
+				.value(contains("HA_GIANG_CITY", "QUAN_BA", "YEN_MINH", "LUNG_CU", "DONG_VAN", "MEO_VAC", "DU_GIA")))
 			.andExpect(jsonPath(card + ".region.slug").value(slug(intro, "vi")));
 		unpublish(intro);
 		api(url).andExpect(status().isNotFound());
@@ -266,6 +299,35 @@ class PublicApiTests extends CmsContentTestBase {
 		api(filter).andExpect(jsonPath("$.items[1].phone").value("TEST 0123")).andExpect(jsonPath("$.items[1].priceMin").value(100000))
 			.andExpect(jsonPath("$.items[1].priceUnit").value("PER_NIGHT")).andExpect(jsonPath("$.items[1].checkedAt").value("2026-12-01"))
 			.andExpect(jsonPath("$.items[1].operatingStatus").value("UNKNOWN")).andExpect(jsonPath("$.items[1].rentsMotorbike").isEmpty());
+	}
+
+	@Test
+	void services_UC12_A1_villageWithoutServicesIsEmptyAndAnUnknownOneIsIgnored() throws Exception {
+		published("SERVICE", service("FOOD", "TEST nơi khác " + tag));
+		String village = one("select code from locality where id = ?::uuid", locality(region));
+		assertThat(titles("/services?locality=" + village, "$.items[*].name")).isEmpty();
+		assertThat(titles("/services?locality=khong-co-" + tag, "$.items[*].name")).contains("TEST nơi khác " + tag);
+	}
+
+	@Test
+	void services_UC17_nameTheirSourcesAndUC13_A2_routesMayLackHours() throws Exception {
+		String web = source("WEB");
+		jdbc.update("update source set collected_at = '2026-11-20' where id = ?::uuid", web);
+		published("SERVICE", service("TRANSPORT", "TEST xe " + tag, "service.phone", "TEST 0123", "sourceIds[1]", web,
+				"service.routes[0].originVi", "TEST A " + tag, "service.routes[0].originEn", "TEST A", "service.routes[0].destinationVi", "TEST B",
+				"service.routes[0].destinationEn", "TEST B", "service.routes[0].vehicleType", "TEST giường nằm",
+				"service.routes[0].durationMin", "360", "service.routes[0].priceMin", "300000"));
+		String route = "$.items[?(@.operator=='TEST xe " + tag + "')]";
+		String body = api("/transport-routes").andReturn().getResponse().getContentAsString();
+		assertThat(JsonPath.<List<String>>read(body, route + ".phone")).containsExactly("TEST 0123");
+		assertThat(JsonPath.<List<Integer>>read(body, route + ".priceMin")).containsExactly(300000);
+		assertThat(JsonPath.<List<Integer>>read(body, route + ".durationMin")).containsExactly(360);
+		assertThat(JsonPath.<List<String>>read(body, route + ".vehicleType")).containsExactly("TEST giường nằm");
+		assertThat(JsonPath.<List<Object>>read(body, route + ".departureTimes[*]")).isEmpty();
+		assertThat(JsonPath.<List<String>>read(body, route + ".sources[*].title")).containsExactly(null, "TEST nguồn WEB " + tag);
+		assertThat(titles("/services?category=transport", "$.items[?(@.name=='TEST xe " + tag + "')].sources[*].collectedAt"))
+			.containsExactly(null, "2026-11-20");
+		api("/transport-routes?origin=" + "x".repeat(5000)).andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(0));
 	}
 
 	@Test
@@ -303,6 +365,7 @@ class PublicApiTests extends CmsContentTestBase {
 			.andExpect(jsonPath("$.features[0].geometry.coordinates[0]").value(lng))
 			.andExpect(jsonPath("$.features[0].properties.slug").value(startsWith("test-tren-ban-do")))
 			.andExpect(jsonPath("$.features[1].properties.category").value("FOOD"))
+			.andExpect(jsonPath("$.features[1].properties.operatingStatus").value("UNKNOWN"))
 			.andExpect(jsonPath("$.features[1].properties.checkedAt").value("2026-12-01"));
 		assertThat(titles("/map/features?bbox=" + box.formatted(lng + 0.1, lat, lng + 0.2, lat), "$.features[*].properties.title"))
 			.doesNotContain("TEST quán " + tag);
@@ -327,6 +390,8 @@ class PublicApiTests extends CmsContentTestBase {
 		// "Đồng Văn" is the region of the service, not part of its name.
 		api("/search?q=homestay Đồng Văn " + tag).andExpect(jsonPath("$.groups[0].kind").value("SERVICE"))
 			.andExpect(jsonPath("$.groups[0].hits[0].title").value("TEST Homestay " + tag))
+			.andExpect(jsonPath("$.groups[0].hits[0].serviceCategory").value("STAY"))
+			.andExpect(jsonPath("$.groups[0].hits[0].operatingStatus").value("UNKNOWN"))
 			.andExpect(jsonPath("$.groups[0].hits[0].slug").isEmpty());
 		api("/search?kind=service&q=" + tag).andExpect(jsonPath("$.groups.length()").value(1));
 		api("/search?region=meo-vac&q=" + tag).andExpect(jsonPath("$.groups.length()").value(0));
@@ -384,6 +449,15 @@ class PublicApiTests extends CmsContentTestBase {
 		unpublish(place);
 		mvc.perform(get("/api/v1/photos/" + photo).with(this::fromVisitor)).andExpect(status().isNotFound());
 		assertThat(titles("/photo-credits", "$.items[*].id")).doesNotContain(photo.toString());
+	}
+
+	@Test
+	void photoCredits_UC17_nameAuthorAndLicense() throws Exception {
+		UUID photo = photo();
+		published("PLACE", place("Ghi công", "photos[0].mediaId", photo.toString(), "photos[0].altVi", "TEST mô tả"));
+		String credit = "$.items[?(@.id=='" + photo + "')]";
+		assertThat(titles("/photo-credits", credit + ".author")).containsExactly("TEST tác giả " + tag);
+		assertThat(titles("/photo-credits", credit + ".license")).containsExactly("TEST giấy phép");
 	}
 
 	private void assertPhoto(UUID place, UUID photo, boolean shown) throws Exception {
@@ -456,6 +530,8 @@ class PublicApiTests extends CmsContentTestBase {
 		mvc.perform(get("/api/v1/places").with(this::fromVisitor)).andExpect(status().isBadRequest())
 			.andExpect(content().contentType("application/problem+json"));
 		api("/places", "fr").andExpect(status().isBadRequest());
+		mvc.perform(head("/api/v1/places").param("locale", "vi").with(this::fromVisitor)).andExpect(status().isOk());
+		mvc.perform(head("/api/v1/anything").with(this::fromVisitor)).andExpect(status().isUnauthorized());
 		mvc.perform(post("/api/v1/places").param("locale", "vi").with(this::fromVisitor)).andExpect(status().isForbidden());
 		mvc.perform(post("/api/v1/places").param("locale", "vi").with(csrf()).with(this::fromVisitor)).andExpect(status().isUnauthorized());
 		mvc.perform(get("/api/v1/photos/khong-phai-uuid").with(this::fromVisitor)).andExpect(status().isBadRequest());

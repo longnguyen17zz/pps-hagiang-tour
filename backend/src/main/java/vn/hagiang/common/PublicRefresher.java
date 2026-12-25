@@ -39,7 +39,9 @@ class PublicRefresher {
 
 	private final Duration retryDelay;
 
-	private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
+	/** HTTP/1.1, because the default asks to upgrade to HTTP/2 and Next.js hangs up on that. */
+	private final HttpClient http = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1)
+		.connectTimeout(Duration.ofSeconds(3)).build();
 
 	private final ExecutorService worker = Executors
 		.newSingleThreadExecutor(Thread.ofPlatform().daemon().name("public-refresher").factory());
@@ -55,6 +57,11 @@ class PublicRefresher {
 		this.url = url;
 		this.secret = secret;
 		this.retryDelay = retryDelay;
+		// Checked here so that a bad value stops the start, and is never printed by the HTTP client later.
+		if (!secret.isBlank() && !secret.matches("[!-~]{16,}")) {
+			throw new IllegalStateException(
+					"INTERNAL_API_SECRET needs at least 16 characters: letters, digits and signs, no spaces or line breaks");
+		}
 		if (url.isBlank() || secret.isBlank()) {
 			log.warn("Next.js will not be told about changes: public-api.revalidate-url or internal-secret is not set");
 		}

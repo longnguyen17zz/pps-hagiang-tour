@@ -119,8 +119,8 @@ public final class PublicViews {
 			Region overnight, List<Stop> stops) {
 	}
 
-	/** place is null for a break, and for a place that is not public (UC-02 A3). */
-	public record Stop(int position, StopPlace place, LocalTime suggestedTime, String note, BigDecimal legDistanceKm,
+	/** place is null for a break. It is also null, with placeHidden true, when the place is not public (UC-02 A3). */
+	public record Stop(int position, StopPlace place, boolean placeHidden, LocalTime suggestedTime, String note, BigDecimal legDistanceKm,
 			Integer legMinutes) {
 	}
 
@@ -132,7 +132,7 @@ public final class PublicViews {
 	public record ServiceCard(UUID id, String name, String summary, ServiceCategory category, Subtype subtype, Region region,
 			Locality locality, Position position, String address, String phone, String website, Boolean rentsMotorbike,
 			Integer priceMin, Integer priceMax, PriceUnit priceUnit, OperatingStatus operatingStatus, LocalDate checkedAt,
-			Photo photo) {
+			List<Source> sources, Photo photo) {
 	}
 
 	public record Services(List<ServiceCard> items) {
@@ -141,7 +141,8 @@ public final class PublicViews {
 	/** departureTimes is the timetable seen on the check date, not a list of trips one can still join. */
 	public record TransportRoute(UUID serviceId, String operator, String phone, String website, String origin,
 			String destination, String vehicleType, Integer durationMin, Integer durationMax, Integer priceMin, Integer priceMax,
-			List<LocalTime> departureTimes, String pickupNote, OperatingStatus operatingStatus, LocalDate checkedAt) {
+			List<LocalTime> departureTimes, String pickupNote, OperatingStatus operatingStatus, LocalDate checkedAt,
+			List<Source> sources) {
 	}
 
 	public record TransportRoutes(List<TransportRoute> items) {
@@ -170,8 +171,9 @@ public final class PublicViews {
 	public record Point(String type, List<Double> coordinates) {
 	}
 
-	/** category is a place category or a service category, depending on kind. slug is null for services: they have no page. */
-	public record FeatureProperties(Kind kind, String category, String title, String slug, Region region, LocalDate checkedAt) {
+	/** category is a place category or a service category, depending on kind. For services slug is null, as they have no page; operatingStatus is only there for them. */
+	public record FeatureProperties(Kind kind, String category, String title, String slug, Region region,
+			OperatingStatus operatingStatus, LocalDate checkedAt) {
 	}
 
 	public record Feature(String type, UUID id, Point geometry, FeatureProperties properties) {
@@ -182,8 +184,9 @@ public final class PublicViews {
 
 	// Search
 
-	/** slug is null for services: they have no page of their own. */
-	public record SearchHit(UUID id, String slug, String title, String summary, Region region) {
+	/** The slug is null for services, as they have no page; the last two are only there for them. */
+	public record SearchHit(UUID id, String slug, String title, String summary, Region region, ServiceCategory serviceCategory,
+			OperatingStatus operatingStatus) {
 	}
 
 	public record SearchGroup(Kind kind, int total, List<SearchHit> hits) {

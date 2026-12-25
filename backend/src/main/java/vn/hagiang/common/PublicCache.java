@@ -37,36 +37,47 @@ public class PublicCache {
 
 	private final JsonMapper json;
 
+	private final RedisBreaker breaker;
+
 	private final Duration ttl;
 
-	PublicCache(StringRedisTemplate redis, JsonMapper json, @Value("${public-api.cache-ttl}") Duration ttl) {
+	PublicCache(StringRedisTemplate redis, JsonMapper json, RedisBreaker breaker, @Value("${public-api.cache-ttl}") Duration ttl) {
 		this.redis = redis;
 		this.json = json;
+		this.breaker = breaker;
 		this.ttl = ttl;
 	}
 
 	/** Only for keys that name existing data; anything a visitor can make up would fill the memory. */
 	public <T> T get(String key, Class<T> type, Supplier<T> loader) {
-		String fullKey = null;
+		if (breaker.isOpen()) {
+			return loader.get();
+		}
+		String fullKey;
+		String hit;
 		try {
 			// The day is part of the key because a photo license can end at midnight (D-20).
 			fullKey = "public:" + generation() + ":" + LocalDate.now(VIETNAM) + ":" + key;
-			String hit = redis.opsForValue().get(fullKey);
+			hit = redis.opsForValue().get(fullKey);
+		}
+		catch (DataAccessException ex) {
+			breaker.failed(ex);
+			return loader.get();
+		}
+		try {
 			if (hit != null) {
 				return json.readValue(hit, type);
 			}
 		}
-		catch (DataAccessException | JacksonException ex) {
-			log.warn("Public cache not readable, using the database: {}", ex.toString());
+		catch (JacksonException ex) {
+			log.warn("Public cache entry not readable, using the database: {}", ex.toString());
 		}
 		T value = loader.get();
-		if (fullKey != null) {
-			try {
-				redis.opsForValue().set(fullKey, json.writeValueAsString(value), ttl);
-			}
-			catch (DataAccessException ex) {
-				log.warn("Public cache not writable: {}", ex.toString());
-			}
+		try {
+			redis.opsForValue().set(fullKey, json.writeValueAsString(value), ttl);
+		}
+		catch (DataAccessException ex) {
+			breaker.failed(ex);
 		}
 		return value;
 	}

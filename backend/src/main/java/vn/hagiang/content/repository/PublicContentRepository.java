@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -124,19 +125,30 @@ public class PublicContentRepository {
 			.stream().sorted(Comparator.comparing(Section::key)).toList();
 		List<Faq> faqs = jdbc.sql("select question, answer from faq_item where content_id = ? and locale = ? order by position")
 			.params(id, lang.name()).query((rs, row) -> new Faq(rs.getString(1), html.apply(rs.getString(2)))).list();
-		List<Source> sources = jdbc.sql("""
-				select s.type, case when s.type in ('OFFICIAL', 'WEB') then s.title end as title,
-				       case when s.type in ('OFFICIAL', 'WEB') then s.url end as url, s.collected_at
-				from content_source x join source s on s.id = x.source_id where x.content_id = ?
-				order by s.type = 'OFFICIAL' desc, s.type, s.title, s.id""").param(id)
-			.query((rs, row) -> new Source(SourceType.valueOf(rs.getString(1)), rs.getString(2), rs.getString(3),
-					rs.getObject(4, LocalDate.class))).list();
+		Kind kind = jdbc.sql("select kind from public_item where id = ? and locale = ?").params(id, lang.name())
+			.query((rs, row) -> Kind.valueOf(rs.getString(1))).single();
+		List<Source> sources = sources(kind).getOrDefault(id, List.of());
 		return jdbc.sql("select * from public_item where id = ? and locale = ?").params(id, lang.name())
 			.query((rs, row) -> new Article(id, rs.getString("slug"), rs.getString("title"), rs.getString("summary"),
 					html.apply(rs.getString("body")), rs.getString("seo_title"), rs.getString("seo_description"),
 					rs.getObject("checked_at", LocalDate.class), rs.getObject("published_at", OffsetDateTime.class), slugs, photos,
 					sections, faqs, sources))
 			.single();
+	}
+
+	/** By item. Titles and links of field trips and interviews stay here (UC-17 A1). */
+	private Map<UUID, List<Source>> sources(Kind kind) {
+		Map<UUID, List<Source>> sources = new HashMap<>();
+		jdbc.sql("""
+				select x.content_id, s.type, case when s.type in ('OFFICIAL', 'WEB') then s.title end as title,
+				       case when s.type in ('OFFICIAL', 'WEB') then s.url end as url, s.collected_at
+				from content_source x join source s on s.id = x.source_id
+				where exists (select 1 from public_item i where i.id = x.content_id and i.kind = ?)
+				order by s.type = 'OFFICIAL' desc, s.type, s.title, s.id""").param(kind.name())
+			.query((RowCallbackHandler) rs -> sources.computeIfAbsent(rs.getObject("content_id", UUID.class), id -> new ArrayList<>())
+				.add(new Source(SourceType.valueOf(rs.getString("type")), rs.getString("title"), rs.getString("url"),
+						rs.getObject("collected_at", LocalDate.class))));
+		return sources;
 	}
 
 	/** All seven, in route order. */
@@ -208,7 +220,7 @@ public class PublicContentRepository {
 
 	public List<Day> schedule(UUID itinerary, Lang lang) {
 		Map<UUID, List<Stop>> stops = new LinkedHashMap<>();
-		jdbc.sql("select s.day_id, s.position, s.suggested_time, s.leg_distance_km, s.leg_minutes, " + text("s.note", lang) + """
+		jdbc.sql("select s.day_id, s.position, s.place_id, s.suggested_time, s.leg_distance_km, s.leg_minutes, " + text("s.note", lang) + """
 				\sas note, i.id, i.slug, i.title, p.category,""" + REGION + position("p").replaceAll(", $", "") + """
 				\sfrom itinerary_day d join itinerary_stop s on s.day_id = d.id
 				 left join public_item i on i.id = s.place_id and i.locale = :lang
@@ -220,7 +232,8 @@ public class PublicContentRepository {
 						rs.getString("slug"), rs.getString("title"), PlaceCategory.valueOf(rs.getString("category")), region(rs),
 						position(rs));
 				stops.computeIfAbsent(rs.getObject("day_id", UUID.class), day -> new ArrayList<>())
-					.add(new Stop(rs.getInt("position"), place, rs.getObject("suggested_time", LocalTime.class), rs.getString("note"),
+					.add(new Stop(rs.getInt("position"), place,
+							place == null && rs.getObject("place_id") != null, rs.getObject("suggested_time", LocalTime.class), rs.getString("note"),
 							rs.getBigDecimal("leg_distance_km"), number(rs, "leg_minutes")));
 			});
 		return jdbc.sql("select d.id, d.day_no, d.distance_km, d.travel_minutes, d.meals, " + text("d.title", lang) + " as title, "
@@ -236,6 +249,7 @@ public class PublicContentRepository {
 
 	/** UC-12: by name, except that places reported closed come last. */
 	public List<ServiceCard> services(Lang lang) {
+		Map<UUID, List<Source>> sources = sources(Kind.SERVICE);
 		return jdbc.sql("select " + CARD + REGION + LOCALITY + position("p") + " p.*," + PHOTO
 				+ " from public_item i join service_listing p on p.content_id = i.id" + LOCATED + COVER + """
 				\swhere i.locale = ? order by p.operating_status = 'REPORTED_CLOSED', unaccent(lower(p.name)), i.id""")
@@ -245,11 +259,16 @@ public class PublicContentRepository {
 					locality(rs), position(rs), rs.getString("address"), rs.getString("phone"), rs.getString("website"),
 					rs.getObject("rents_motorbike", Boolean.class), number(rs, "price_min"), number(rs, "price_max"),
 					code(PriceUnit.class, rs.getString("price_unit")), OperatingStatus.valueOf(rs.getString("operating_status")),
-					rs.getObject("checked_at", LocalDate.class), photo(rs)))
+					rs.getObject("checked_at", LocalDate.class), sources.getOrDefault(rs.getObject("id", UUID.class), List.of()), photo(rs)))
 			.list();
 	}
 
+	public boolean localityExists(String code) {
+		return jdbc.sql("select exists (select 1 from public_locality where code = ?)").param(code).query(Boolean.class).single();
+	}
+
 	public List<TransportRoute> transportRoutes(Lang lang) {
+		Map<UUID, List<Source>> sources = sources(Kind.SERVICE);
 		return jdbc.sql("select r.*, r.departure_times::text[] as times, s.name, s.phone, s.website, s.operating_status, i.checked_at, "
 				+ text("r.origin", lang) + " as origin, " + text("r.destination", lang) + " as destination, "
 				+ text("r.pickup_note", lang) + """
@@ -261,7 +280,8 @@ public class PublicContentRepository {
 					rs.getString("phone"), rs.getString("website"), rs.getString("origin"), rs.getString("destination"),
 					rs.getString("vehicle_type"), number(rs, "duration_min"), number(rs, "duration_max"), number(rs, "price_min"),
 					number(rs, "price_max"), texts(rs, "times").stream().map(LocalTime::parse).toList(), rs.getString("pickup_note"),
-					OperatingStatus.valueOf(rs.getString("operating_status")), rs.getObject("checked_at", LocalDate.class)))
+					OperatingStatus.valueOf(rs.getString("operating_status")), rs.getObject("checked_at", LocalDate.class),
+					sources.getOrDefault(rs.getObject("service_id", UUID.class), List.of())))
 			.list();
 	}
 
@@ -281,6 +301,7 @@ public class PublicContentRepository {
 
 	/**
 	 * UC-30: every word has to occur somewhere, with or without accents; matches in the name come first.
+	 * An itinerary belongs to every region it passes through, as on the page of the region.
 	 * @param q words separated by single spaces
 	 */
 	public List<SearchGroup> search(String q, Lang lang, Kind kind, String regionCode, int limit) {
@@ -290,7 +311,7 @@ public class PublicContentRepository {
 				with q as (select unaccent(lower(cast(:q as text))) as phrase),
 				item as (
 				    select i.id, i.kind, case when i.kind <> 'SERVICE' then i.slug end as slug, coalesce(s.name, i.title) as title,
-				           i.summary, g.code as region_code, g.slug as region_slug, g.name as region_name,
+				           i.summary, s.category, s.operating_status, g.code as region_code, g.slug as region_slug, g.name as region_name,
 				           unaccent(lower(coalesce(s.name, i.title))) as name,
 				           unaccent(lower(concat_ws(' ', i.title, i.summary, s.name, r.name_vi, r.name_en, v.name_vi, v.name_en))) as txt
 				    from public_item i
@@ -301,7 +322,12 @@ public class PublicContentRepository {
 				    left join public_region g on g.id = r.id and g.locale = i.locale
 				    left join locality v on v.id = coalesce(p.locality_id, s.locality_id)
 				    where i.locale = :lang and (cast(:kind as text) is null or i.kind = :kind)
-				      and (cast(:region as text) is null or r.code = :region)),
+				      and (cast(:region as text) is null or r.code = :region
+				           or exists (select 1 from itinerary_day d left join itinerary_stop z on z.day_id = d.id
+				                      left join public_item zi on zi.id = z.place_id and zi.locale = i.locale
+				                      left join place zp on zp.content_id = zi.id
+				                      join region zr on zr.id in (d.overnight_region_id, zp.region_id)
+				                      where d.itinerary_id = i.id and zr.code = :region))),
 				hit as (
 				    select item.*, count(*) over (partition by kind) as total,
 				           row_number() over (partition by kind order by case
@@ -316,7 +342,9 @@ public class PublicContentRepository {
 				Kind found = Kind.valueOf(rs.getString("kind"));
 				totals.put(found, rs.getInt("total"));
 				hits.computeIfAbsent(found, k -> new ArrayList<>()).add(new SearchHit(rs.getObject("id", UUID.class),
-						rs.getString("slug"), rs.getString("title"), rs.getString("summary"), region(rs)));
+						rs.getString("slug"), rs.getString("title"), rs.getString("summary"), region(rs),
+						code(ServiceCategory.class, rs.getString("category")),
+						code(OperatingStatus.class, rs.getString("operating_status"))));
 			});
 		return hits.entrySet().stream().map(e -> new SearchGroup(e.getKey(), totals.get(e.getKey()), e.getValue())).toList();
 	}

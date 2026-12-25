@@ -13,6 +13,8 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.csrf.CsrfFilter;
 
+import vn.hagiang.common.RedisBreaker;
+
 @Configuration(proxyBeanMethods = false)
 @EnableConfigurationProperties(PublicApiProperties.class)
 class SecurityConfig {
@@ -25,17 +27,19 @@ class SecurityConfig {
 
 	/** Everything outside /cms. Deny by default: every new endpoint must be opened here explicitly. */
 	@Bean
-	SecurityFilterChain apiSecurity(HttpSecurity http, StringRedisTemplate redis, PublicApiProperties publicApi) throws Exception {
+	SecurityFilterChain apiSecurity(HttpSecurity http, StringRedisTemplate redis, RedisBreaker breaker,
+			PublicApiProperties publicApi) throws Exception {
 		http.authorizeHttpRequests(auth -> auth
 				// Lets the container render an error that another chain already decided on.
 				.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
 				.requestMatchers("/actuator/health/**").permitAll()
 				.requestMatchers(HttpMethod.GET, PUBLIC_API).permitAll()
+				.requestMatchers(HttpMethod.HEAD, PUBLIC_API).permitAll()
 				// springdoc is switched off unless API_DOCS_ENABLED=true (dev only).
 				.requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
 				.anyRequest().authenticated())
 			.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-			.addFilterBefore(new RateLimitFilter(redis, publicApi), CsrfFilter.class)
+			.addFilterBefore(new RateLimitFilter(redis, breaker, publicApi), CsrfFilter.class)
 			.addFilterBefore(new UploadFilter(null), CsrfFilter.class)
 			.exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)));
 		return http.build();

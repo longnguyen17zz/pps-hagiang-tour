@@ -14,8 +14,6 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
@@ -23,14 +21,13 @@ import org.springframework.data.redis.core.script.RedisScript;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import vn.hagiang.common.InternalCalls;
+import vn.hagiang.common.RedisBreaker;
 
 /**
  * NFR-SEC-01, UC-30 A5: a number of public API calls per address and minute. Next.js calls for many
  * visitors at once and is let through by its secret. Redis holds a hash of the address for one minute (NFR-SEC-02).
  */
 class RateLimitFilter extends OncePerRequestFilter {
-
-	private static final Logger log = LoggerFactory.getLogger(RateLimitFilter.class);
 
 	private static final int WINDOW_SECONDS = 60;
 
@@ -43,8 +40,11 @@ class RateLimitFilter extends OncePerRequestFilter {
 
 	private final PublicApiProperties settings;
 
-	RateLimitFilter(StringRedisTemplate redis, PublicApiProperties settings) {
+	private final RedisBreaker breaker;
+
+	RateLimitFilter(StringRedisTemplate redis, RedisBreaker breaker, PublicApiProperties settings) {
 		this.redis = redis;
+		this.breaker = breaker;
 		this.settings = settings;
 	}
 
@@ -66,7 +66,11 @@ class RateLimitFilter extends OncePerRequestFilter {
 		response.getWriter().write("{\"title\":\"Too Many Requests\",\"status\":429,\"detail\":\"Try again in a minute.\"}");
 	}
 
-	private boolean withinLimit(HttpServletRequest request) throws UnknownHostException {
+	private boolean withinLimit(HttpServletRequest request) {
+		// Reading keeps working without Redis.
+		if (breaker.isOpen()) {
+			return true;
+		}
 		String path = path(request);
 		String group = path.startsWith("/api/v1/search") ? "search" : path.startsWith("/api/v1/photos/") ? "photo" : "read";
 		int limit = switch (group) {
@@ -80,16 +84,24 @@ class RateLimitFilter extends OncePerRequestFilter {
 			return count <= limit;
 		}
 		catch (DataAccessException ex) {
-			// Reading keeps working without Redis.
-			log.warn("Rate limit not checked: {}", ex.toString());
+			breaker.failed(ex);
 			return true;
 		}
 	}
 
 	/** One IPv6 customer owns a whole /64, so only that part counts. */
-	private static String visitor(String address) throws UnknownHostException {
-		InetAddress ip = InetAddress.getByName(address);
-		byte[] bytes = ip instanceof Inet6Address ? Arrays.copyOf(ip.getAddress(), 8) : ip.getAddress();
+	private static String visitor(String address) {
+		byte[] bytes = {};
+		try {
+			// Looks the name up unless it is a number, and X-Forwarded-For can hold anything.
+			if (address.matches("[0-9.]+|[0-9a-fA-F:.%]*:[0-9a-zA-Z:.%]*")) {
+				InetAddress ip = InetAddress.getByName(address);
+				bytes = ip instanceof Inet6Address ? Arrays.copyOf(ip.getAddress(), 8) : ip.getAddress();
+			}
+		}
+		catch (UnknownHostException ex) {
+			// Not an address: all of these are counted together.
+		}
 		try {
 			return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
 		}

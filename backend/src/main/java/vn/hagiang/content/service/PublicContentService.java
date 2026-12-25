@@ -73,6 +73,8 @@ public class PublicContentService {
 
 	private static final int HITS_PER_KIND = 20;
 
+	private static final int HITS_OF_ONE_KIND = 100;
+
 	private final PublicContentRepository contents;
 
 	private final MarkdownRenderer markdown;
@@ -168,7 +170,8 @@ public class PublicContentService {
 		Services all = cached("services", lang, Services.class, () -> new Services(contents.services(lang)));
 		String regionCode = knownRegion(lang, region);
 		String wantedLocality = code(locality);
-		boolean knownLocality = all.items().stream().anyMatch(s -> s.locality() != null && s.locality().code().equals(wantedLocality));
+		// A village without services gives an empty list; only a village that does not exist is ignored.
+		boolean knownLocality = wantedLocality != null && contents.localityExists(wantedLocality);
 		ServiceCategory wantedCategory = parse(ServiceCategory.class, category);
 		Subtype wantedSubtype = parse(Subtype.class, subtype);
 		return new Services(all.items().stream().filter(s -> regionCode == null || s.region().code().equals(regionCode))
@@ -181,8 +184,10 @@ public class PublicContentService {
 	public TransportRoutes transportRoutes(Lang lang, String origin, String destination) {
 		TransportRoutes all = cached("transport-routes", lang, TransportRoutes.class,
 				() -> new TransportRoutes(contents.transportRoutes(lang)));
-		return new TransportRoutes(all.items().stream().filter(r -> sameTown(r.origin(), origin))
-			.filter(r -> sameTown(r.destination(), destination)).toList());
+		String from = town(origin);
+		String to = town(destination);
+		return new TransportRoutes(all.items().stream().filter(r -> from == null || from.equals(Slugs.from(r.origin())))
+			.filter(r -> to == null || to.equals(Slugs.from(r.destination()))).toList());
 	}
 
 	/** FR-GUIDE-01, UC-14. */
@@ -206,10 +211,10 @@ public class PublicContentService {
 		double[] box = box(bbox);
 		Stream<Feature> places = allPlaces(lang).filter(p -> inside(p.position(), box))
 			.map(p -> feature(p.article().id(), p.position(), new FeatureProperties(Kind.PLACE, p.category().name(),
-					p.article().title(), p.article().slug(), p.region(), p.article().checkedAt())));
+					p.article().title(), p.article().slug(), p.region(), null, p.article().checkedAt())));
 		Stream<Feature> services = services(lang, null, null, null, null).items().stream().filter(s -> inside(s.position(), box))
 			.map(s -> feature(s.id(), s.position(),
-					new FeatureProperties(Kind.SERVICE, s.category().name(), s.name(), null, s.region(), s.checkedAt())));
+					new FeatureProperties(Kind.SERVICE, s.category().name(), s.name(), null, s.region(), s.operatingStatus(), s.checkedAt())));
 		return new FeatureCollection("FeatureCollection", Stream.concat(places, services).toList());
 	}
 
@@ -222,8 +227,9 @@ public class PublicContentService {
 		if (words.length() > MAX_QUERY) {
 			words = words.substring(0, words.offsetByCodePoints(0, words.codePointCount(0, MAX_QUERY))).strip();
 		}
+		Kind wanted = parse(Kind.class, kind);
 		return new SearchResults(false,
-				contents.search(words, lang, parse(Kind.class, kind), knownRegion(lang, region), HITS_PER_KIND));
+				contents.search(words, lang, wanted, knownRegion(lang, region), wanted == null ? HITS_PER_KIND : HITS_OF_ONE_KIND));
 	}
 
 	/** FR-WEB-02, UC-19. */
@@ -286,8 +292,8 @@ public class PublicContentService {
 		return value >= 1 && value <= max ? value : fallback;
 	}
 
-	private static boolean sameTown(String town, String wanted) {
-		return wanted == null || wanted.isBlank() || Slugs.from(town).equals(Slugs.from(wanted));
+	private static String town(String text) {
+		return text == null || text.isBlank() ? null : Slugs.from(text.substring(0, Math.min(text.length(), MAX_QUERY)));
 	}
 
 	/** West, south, east, north; null when the text is anything else. */
