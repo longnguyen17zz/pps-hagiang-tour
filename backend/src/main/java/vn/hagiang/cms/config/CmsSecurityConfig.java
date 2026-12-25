@@ -31,6 +31,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import vn.hagiang.cms.domain.CmsPrincipal;
 import vn.hagiang.cms.repository.CmsUserRepository;
 import vn.hagiang.cms.service.CmsLoginService;
+import vn.hagiang.config.UploadFilter;
 
 /** Everything under /cms. Visitor accounts (P1) get their own chain and cannot enter here. */
 @Configuration(proxyBeanMethods = false)
@@ -56,7 +57,7 @@ class CmsSecurityConfig {
 				.contentSecurityPolicy(csp -> csp.policyDirectives(
 						"default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"))
 				.referrerPolicy(referrer -> referrer.policy(ReferrerPolicy.SAME_ORIGIN)))
-			.addFilterBefore(new UploadFilter(), CsrfFilter.class)
+			.addFilterBefore(new UploadFilter("/cms/login"), CsrfFilter.class)
 			.addFilterBefore(new StaleSessionFilter(users), AuthorizationFilter.class);
 		return http.build();
 	}
@@ -91,26 +92,6 @@ class CmsSecurityConfig {
 		@Override
 		public boolean supports(Class<?> type) {
 			return UsernamePasswordAuthenticationToken.class.isAssignableFrom(type);
-		}
-
-	}
-
-	/**
-	 * Files from strangers are turned away unread. The CSRF check comes next and would
-	 * first have the whole upload written to disk, looking for its token.
-	 */
-	private static class UploadFilter extends OncePerRequestFilter {
-
-		@Override
-		protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
-				throws ServletException, IOException {
-			String type = request.getContentType();
-			if (type != null && type.regionMatches(true, 0, "multipart/", 0, 10)
-					&& SecurityContextHolder.getContext().getAuthentication() == null) {
-				response.sendRedirect(request.getContextPath() + "/cms/login");
-				return;
-			}
-			chain.doFilter(request, response);
 		}
 
 	}

@@ -60,6 +60,8 @@ class CmsUploadServerTests {
 			assertThat(answer.statusCode()).as(path).isEqualTo(302);
 			assertThat(answer.headers().firstValue("Location").orElseThrow()).endsWith("/cms/login");
 		}
+		// Outside /cms the CSRF check would answer 403, after reading everything.
+		assertThat(send(file("/TEST-anything", "none", new byte[1024])).statusCode()).isEqualTo(401);
 	}
 
 	private void signIn() throws Exception {

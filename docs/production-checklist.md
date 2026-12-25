@@ -19,7 +19,7 @@ Câu hỏi chung: nếu dữ liệu lớn gấp 1.000 lần hoặc dịch vụ n
 **P1, sửa trước khi deploy**
 
 - [ ] Log có mã request, không có thông tin cá nhân. Có metric cho lỗi và độ trễ.
-- [ ] Tắt êm (graceful shutdown), health check đúng, heap khớp giới hạn container (backend cần từ 1,5 GB để xử lý ảnh).
+- [ ] Tắt êm (graceful shutdown), health check đúng, heap khớp giới hạn container (ảnh 64 triệu điểm dùng tới 1,4 GB, nên cấp backend 2 GB).
 - [ ] Rollback đã được nghĩ tới và ghi trong PR.
 
 **P2, có thể ghi nợ kỹ thuật**
