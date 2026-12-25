@@ -34,14 +34,16 @@ Viết lại cho dự án, dựa trên ý tưởng từ [davila7/claude-code-tem
 PO chỉ định [JCodesMore/ai-website-cloner-template](https://github.com/JCodesMore/ai-website-cloner-template) (MIT). Đã đọc hướng dẫn agent và `package.json` ở commit `d0aa509f43e6f73a06ec391f88f8ab4c2a8aa79c`: không thấy lệnh độc hại, không có script tự chạy khi cài. **Chưa cài.**
 
 - Dùng phần khảo sát và so sánh: bố cục, kích thước, trạng thái, mobile và desktop.
-- Không dùng phần tải chữ, ảnh, font, logo của trang nguồn. Nội dung lấy từ Phòng Data, nhận diện theo BQ-07.
+- Không dùng phần tải chữ, ảnh, font, logo của trang nguồn. Nội dung lấy từ Phòng Data, nhận diện theo D-24.
 - Không dùng khung ứng dụng của họ: cần Node 24 và Next.js bản cũ hơn. Giữ `frontend/` hiện tại.
 
-PO muốn kết hợp thêm hai nguồn sau. Cả hai **chưa cài**.
+PO muốn kết hợp thêm hai nguồn sau. Không cài gói nào của họ.
 
 | Nguồn | Giấy phép | Cách dùng |
 |---|---|---|
 | [Fragma UI](https://fragmaui.io.vn/) ([mã nguồn](https://github.com/minh-kendo25/Fragma-UI)) | MIT | Chép từng file `.tsx` cần dùng, đọc trước khi chép, giữ dòng bản quyền và ghi commit vào đây. Không chạy lệnh cài từ file `.tgz` trên trang của họ. Không dùng ảnh mẫu |
-| [Shatter Type](https://pro.reactbits.dev/docs/components/shatter-type), React Bits Pro | Trả phí, cấm đưa mã vào repo công khai | Không đưa mã của họ vào repo này. Chờ PO chọn: tự viết hiệu ứng tương tự, hoặc mua và chuyển repo sang private |
+| [Shatter Type](https://pro.reactbits.dev/docs/components/shatter-type), React Bits Pro | Trả phí, cấm đưa mã vào repo công khai | Chỉ tham khảo mô tả công khai. Dự án tự viết `frontend/src/components/shatter-*` (D-25), không đọc hay chép mã của họ |
 
 Hiệu ứng phải tắt khi người dùng bật giảm chuyển động, và tiêu đề vẫn là chữ thật để đọc được bằng trình đọc màn hình và công cụ tìm kiếm.
+
+Font: Archivo (tiêu đề) và Be Vietnam Pro (nội dung), giấy phép OFL. `next/font` tải lúc build rồi phục vụ từ tên miền của mình, trình duyệt của khách không gọi Google.

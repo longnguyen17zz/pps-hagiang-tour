@@ -1,5 +1,36 @@
 .main {
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 4rem 1.25rem;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  color: #cfe5df;
+  background: #0a2f2e;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.25rem 1.5rem;
+  color: #f4faf8;
+  font-family: var(--font-display), sans-serif;
+  font-weight: 700;
+  font-size: 1.625rem;
+}
+
+.about {
+  padding: 1.5rem 1.25rem 2rem;
+}
+
+.about p {
+  margin: 0.25rem 0;
+}
+
+.about .tagline:lang(en) {
+  margin-bottom: 1.5rem;
+  font-size: 1.125rem;
+}
+
+.about .tagline {
+  color: #f4faf8;
+  font-size: clamp(1.125rem, 2.4vw, 1.75rem);
 }

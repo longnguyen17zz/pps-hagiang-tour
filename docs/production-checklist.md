@@ -46,3 +46,5 @@ Chỉ đánh dấu đạt khi có bằng chứng (link CI, log hoặc ảnh ch�
 | 11 | Sai vai trò, XSS, rate limit; secret không lộ qua log hoặc response | Chưa test | |
 | 12 | Khôi phục backup thật ít nhất một lần | Chưa test | |
 | 13 | Diễn tập rollback trên staging | Chưa test | |
+| 14 | Đã tra cứu tên miền và nhãn hiệu cho "Hà Giang Atlas" (D-24) | Chưa làm | |
+| 15 | LCP trên mobile đạt NFR-PERF-01, đo khi hiệu ứng tiêu đề đang bật | Chưa đo | |

@@ -46,7 +46,7 @@ Người đi Hà Giang tự lập được kế hoạch chuyến đi từ một 
 
 ## 6. Hướng thiết kế
 
-Chưa chốt. Ràng buộc đã có: ưu tiên điện thoại, đọc được ngoài trời nắng, không có nút hoặc lời mời gợi ý đặt chỗ. Màu, chữ và phong cách chờ PO ([BQ-07](ba/decisions.md)).
+Tên, logo và màu đã chốt ([D-24](ba/decisions.md)); bố cục từng trang chờ HG-03. Ràng buộc: ưu tiên điện thoại, đọc được ngoài trời nắng, không có nút hoặc lời mời gợi ý đặt chỗ.
 
 ## 7. Đo thành công
 

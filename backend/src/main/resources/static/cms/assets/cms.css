@@ -1,4 +1,4 @@
-/* Neutral look until the design is decided (BQ-07). */
+/* Neutral look; the brand (D-24) is applied with the site design. */
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #1c1c1c; background: #f6f6f4; }
