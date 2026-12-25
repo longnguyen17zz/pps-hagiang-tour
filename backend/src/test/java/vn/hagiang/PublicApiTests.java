@@ -187,12 +187,14 @@ class PublicApiTests extends CmsContentTestBase {
 	void place_UC01_listsWhatIsNear() throws Exception {
 		UUID here = published("PLACE", at(place("Ở đây"), 0));
 		UUID near = published("PLACE", at(place("Gần"), 0.0001));
+		UUID far = published("PLACE", at(place("Xa"), 0.19)); // 21 km
+		UUID edge = published("SERVICE", at(service("FOOD", "TEST quán xa " + tag), 0.17)); // 19 km
 		UUID stay = published("SERVICE", at(service("STAY", "TEST nhà nghỉ " + tag), 0.0002));
 		UUID closed = published("SERVICE", at(service("STAY", "TEST đã đóng " + tag, "service.operatingStatus", "REPORTED_CLOSED"), 0.0001));
 		String body = api("/places/" + slug(here, "vi")).andExpect(jsonPath("$.nearbyPlaces[0].place.article.id").value(near.toString()))
 			.andExpect(jsonPath("$.nearbyPlaces[0].metres").value(11))
 			.andExpect(jsonPath("$.nearbyServices[0].service.id").value(stay.toString())).andReturn().getResponse().getContentAsString();
-		assertThat(body).doesNotContain(closed.toString());
+		assertThat(body).doesNotContain(closed.toString(), far.toString()).contains(edge.toString());
 	}
 
 	@Test
@@ -235,6 +237,8 @@ class PublicApiTests extends CmsContentTestBase {
 			.andExpect(jsonPath("$.schedule[0].stops[1].place.position.lng").value(lng))
 			.andExpect(jsonPath("$.schedule[0].stops[1].suggestedTime").value("08:30:00"))
 			.andExpect(jsonPath("$.schedule[0].stops[0].placeHidden").value(true))
+			.andExpect(jsonPath("$.schedule[0].stops[0].placeName").value("TEST Điểm gỡ " + tag))
+			.andExpect(jsonPath("$.schedule[1].stops[0].placeName").isEmpty())
 			.andExpect(jsonPath("$.schedule[0].stops[1].placeHidden").value(false))
 			.andExpect(jsonPath("$.schedule[1].stops[0].placeHidden").value(false));
 		for (String passed : List.of("dong-van", "meo-vac")) {
@@ -244,6 +248,24 @@ class PublicApiTests extends CmsContentTestBase {
 		assertThat(titles("/itineraries?days=2", "$.items[*].article.title")).contains("TEST lịch " + tag);
 		assertThat(titles("/itineraries?days=3", "$.items[*].article.title")).doesNotContain("TEST lịch " + tag);
 		assertThat(titles("/itineraries?days=x", "$.items[*].article.title")).contains("TEST lịch " + tag);
+	}
+
+	@Test
+	void itinerary_UC02_A3_namesOnlyWhatWasOncePublic() throws Exception {
+		UUID back = published("PLACE", place("Tên cũ", "en.title", "TEST not ready " + tag));
+		UUID never = create("PLACE", ready(place("Chưa từng")));
+		UUID trip = published("ITINERARY", "vi.title", "TEST lịch " + tag, "en.title", "TEST trip " + tag, "en.ready", "true",
+				"itinerary.days[0].stops[0].placeId", back.toString(), "itinerary.days[0].stops[1].placeId", never.toString());
+		unpublish(back);
+		as(publisher, () -> send("/cms/reviews/" + back + "/restore", "version", "0", "from", "0"));
+		int version = Integer.parseInt(one("select version from content_item where id = ?", back));
+		save(back, version, ready(place("Tên nháp mới"))).andExpect(status().is3xxRedirection());
+		assertThat(title(back)).isEqualTo("TEST Tên nháp mới " + tag);
+		String stops = "$.schedule[0].stops";
+		api("/itineraries/" + slug(trip, "vi")).andExpect(jsonPath(stops + "[0].placeName").value("TEST Tên cũ " + tag))
+			.andExpect(jsonPath(stops + "[1].placeName").isEmpty()).andExpect(jsonPath(stops + "[1].placeHidden").value(true));
+		api("/itineraries/" + slug(trip, "en"), "en").andExpect(jsonPath(stops + "[0].placeName").isEmpty())
+			.andExpect(jsonPath(stops + "[0].placeHidden").value(true));
 	}
 
 	@Test
@@ -270,6 +292,7 @@ class PublicApiTests extends CmsContentTestBase {
 		assertThat(JsonPath.<List<String>>read(before, "$.itineraries[*].article.title")).contains("TEST lịch " + tag);
 		published("PLACE", place("Hang", "regionId", yenMinh));
 		published("SERVICE", service("FOOD", "TEST quán " + tag, "regionId", yenMinh));
+		published("SERVICE", service("FOOD", "TEST đã đóng " + tag, "regionId", yenMinh, "service.operatingStatus", "REPORTED_CLOSED"));
 		api(url).andExpect(jsonPath("$.places").value(JsonPath.<Integer>read(before, "$.places") + 1))
 			.andExpect(jsonPath("$.foodPlaces").value(JsonPath.<Integer>read(before, "$.foodPlaces") + 1));
 		api(url).andExpect(jsonPath("$.stays").value(stays + 1)).andExpect(jsonPath("$.region.code").value("YEN_MINH"));

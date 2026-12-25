@@ -19,6 +19,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import vn.hagiang.common.NotPublicException;
 import vn.hagiang.common.PublicCache;
 import vn.hagiang.content.domain.Codes.Kind;
+import vn.hagiang.content.domain.Codes.OperatingStatus;
 import vn.hagiang.content.domain.Codes.PlaceCategory;
 import vn.hagiang.content.domain.Codes.ServiceCategory;
 import vn.hagiang.content.domain.Codes.Subtype;
@@ -67,6 +68,9 @@ public class PublicContentService {
 
 	private static final int NEARBY = 6;
 
+	/** D-29. */
+	private static final int NEARBY_METRES = 20_000;
+
 	private static final int MIN_QUERY = 2;
 
 	private static final int MAX_QUERY = 100;
@@ -105,7 +109,8 @@ public class PublicContentService {
 			RegionCard card = contents.regions(lang).stream().filter(r -> article.slug().equals(r.region().slug())).findFirst()
 				.orElseThrow(NotPublicException::new);
 			String code = card.region().code();
-			List<ServiceCard> services = contents.services(lang).stream().filter(s -> s.region().code().equals(code)).toList();
+			List<ServiceCard> services = contents.services(lang).stream().filter(s -> s.region().code().equals(code))
+				.filter(s -> s.operatingStatus() != OperatingStatus.REPORTED_CLOSED).toList();
 			return new RegionDetail(card.region(), card.position(), article,
 					(int) contents.places(lang).stream().filter(p -> p.region().code().equals(code)).count(),
 					(int) services.stream().filter(s -> s.category() == ServiceCategory.STAY).count(),
@@ -139,10 +144,10 @@ public class PublicContentService {
 			}
 			return new PlaceDetail(article, card.category(), card.region(), card.locality(), card.position(),
 					contents.placeAddress(article.id()), card.visitMinutesMin(), card.visitMinutesMax(),
-					contents.nearby(article.id(), Kind.PLACE, lang, NEARBY).entrySet().stream()
+					contents.nearby(article.id(), Kind.PLACE, lang, NEARBY, NEARBY_METRES).entrySet().stream()
 						.filter(e -> places.containsKey(e.getKey())).map(e -> new NearbyPlace(places.get(e.getKey()), e.getValue()))
 						.toList(),
-					contents.nearby(article.id(), Kind.SERVICE, lang, NEARBY).entrySet().stream()
+					contents.nearby(article.id(), Kind.SERVICE, lang, NEARBY, NEARBY_METRES).entrySet().stream()
 						.filter(e -> services.containsKey(e.getKey()))
 						.map(e -> new NearbyService(services.get(e.getKey()), e.getValue())).toList());
 		});

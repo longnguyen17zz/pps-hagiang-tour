@@ -33,6 +33,12 @@ D-01 đến D-08 theo brief triển khai. Từ D-09 theo trao đổi với PO ng
 | D-23 | Ảnh lấy đủ dùng, không giữ mức 15 MB. Trần kỹ thuật để bảo vệ máy chủ: JPEG và PNG, 50 MB và 65 triệu điểm ảnh; nhắc trước khi hết quyền 30 ngày. Đổi được trong `application.yml` (từ BQ-20) |
 | D-24 | Tên website là **Hà Giang Atlas**. Logo đơn giản: hình tỉnh Hà Giang (địa giới trước 07/2025) một màu ngọc, một cung đường trắng dẫn tới ghim vàng ở phía bắc; đường viền rút gọn từ Natural Earth (phạm vi công cộng), chỉ để nhận diện, không dùng làm bản đồ (PO đổi ngày 2026-12-25). Màu: xanh núi `#0F4C4A`, xanh Nho Quế `#2A8A80`, vàng cung đường `#F7C52B`, nền sương `#F0F6F4`. Trang có nền tối dùng `#0A2F2E`, chữ `#F4FAF8` và `#CFE5DF`, sắc ngọc nhạt `#5FB3A3`, `#3AA396`, `#1F7A71`. Tên miền và nhãn hiệu chưa tra cứu, phải kiểm tra trước go-live (từ BQ-07) |
 | D-25 | Hiệu ứng chữ kính vỡ ở tiêu đề do dự án tự viết, không dùng mã của React Bits Pro |
+| D-26 | Địa điểm trong lịch trình bị gỡ thì vẫn hiện tên dạng chữ thường, bỏ liên kết. Tên lấy từ bản công khai cuối cùng, không lấy từ bản nháp |
+| D-27 | "Cẩm nang nên đọc trước" ở trang chủ là các bài chủ đề giấy phép, bằng lái, an toàn |
+| D-28 | Số chỗ ở, quán ăn của khu vực không tính nơi được báo đã đóng cửa |
+| D-29 | "Ở gần" là tối đa 6 nơi gần nhất trong 20 km theo đường chim bay, không gồm dịch vụ được báo đã đóng cửa |
+| D-30 | Sửa nguồn, tên và vị trí làng, vị trí khu vực, quyền ảnh thì đổi ngay trên trang công khai, không qua duyệt; nhật ký ghi lại |
+| D-31 | Duyệt [sitemap và quy tắc URL](ia-sitemap.md). Dịch vụ chỉ có trang danh sách, không có trang riêng |
 
 ## 2. Còn mở
 

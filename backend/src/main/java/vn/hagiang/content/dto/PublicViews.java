@@ -73,7 +73,7 @@ public final class PublicViews {
 	public record Regions(List<RegionCard> items) {
 	}
 
-	/** The numbers count public items, including those reported closed, like the lists they lead to. */
+	/** The numbers count public items; services reported closed are left out (D-28). */
 	public record RegionDetail(Region region, Position position, Article article, int places, int stays, int foodPlaces,
 			List<ItineraryCard> itineraries) {
 	}
@@ -119,8 +119,11 @@ public final class PublicViews {
 			Region overnight, List<Stop> stops) {
 	}
 
-	/** place is null for a break. It is also null, with placeHidden true, when the place is not public (UC-02 A3). */
-	public record Stop(int position, StopPlace place, boolean placeHidden, LocalTime suggestedTime, String note, BigDecimal legDistanceKm,
+	/**
+	 * place is null for a break. It is also null, with placeHidden true, when the place is not public: then
+	 * placeName is the name it last had in public, shown without a link (UC-02 A3, D-26), or null if it never was.
+	 */
+	public record Stop(int position, StopPlace place, boolean placeHidden, String placeName, LocalTime suggestedTime, String note, BigDecimal legDistanceKm,
 			Integer legMinutes) {
 	}
 

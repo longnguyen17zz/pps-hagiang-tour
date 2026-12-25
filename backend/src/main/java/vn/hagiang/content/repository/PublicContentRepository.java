@@ -174,16 +174,16 @@ public class PublicContentRepository {
 			.query((rs, row) -> Optional.ofNullable(rs.getString("address"))).single().orElse(null);
 	}
 
-	/** Metres from this place to the closest public items of a kind, closest first. Empty when it has no position. */
-	public Map<UUID, Integer> nearby(UUID place, Kind kind, Lang lang, int limit) {
+	/** Metres from this place to the closest public items of a kind, closest first. Empty when it has no position itself. */
+	public Map<UUID, Integer> nearby(UUID place, Kind kind, Lang lang, int limit, int maxMetres) {
 		String table = kind == Kind.PLACE ? "place" : "service_listing";
 		String open = kind == Kind.PLACE ? "" : " and p.operating_status <> 'REPORTED_CLOSED'";
 		Map<UUID, Integer> metres = new LinkedHashMap<>();
 		jdbc.sql("select i.id, round(ST_Distance(p.location, me.location)) as metres from place me join " + table + """
 				\sp on p.location is not null and p.content_id <> me.content_id
 				 join public_item i on i.id = p.content_id and i.locale = ?
-				 where me.content_id = ? and me.location is not null""" + open + " order by 2, 1 limit ?")
-			.params(lang.name(), place, limit)
+				 where me.content_id = ? and ST_DWithin(p.location, me.location, ?)""" + open + " order by 2, 1 limit ?")
+			.params(lang.name(), place, maxMetres, limit)
 			.query((RowCallbackHandler) rs -> metres.put(rs.getObject("id", UUID.class), rs.getInt("metres")));
 		return metres;
 	}
@@ -218,14 +218,19 @@ public class PublicContentRepository {
 			.map(path -> json.readValue(path, Line.class)).orElse(null);
 	}
 
+	/** The name of a place taken down comes from its last public version, never from a draft. */
 	public List<Day> schedule(UUID itinerary, Lang lang) {
 		Map<UUID, List<Stop>> stops = new LinkedHashMap<>();
 		jdbc.sql("select s.day_id, s.position, s.place_id, s.suggested_time, s.leg_distance_km, s.leg_minutes, " + text("s.note", lang) + """
-				\sas note, i.id, i.slug, i.title, p.category,""" + REGION + position("p").replaceAll(", $", "") + """
+				\sas note, i.id, i.slug, i.title, coalesce(i.title, was.title) as place_name, p.category,""" + REGION + position("p").replaceAll(", $", "") + """
 				\sfrom itinerary_day d join itinerary_stop s on s.day_id = d.id
 				 left join public_item i on i.id = s.place_id and i.locale = :lang
 				 left join place p on p.content_id = i.id
 				 left join public_region g on g.id = p.region_id and g.locale = i.locale
+				 left join lateral (
+				     select case when (r.snapshot -> :lang ->> 'ready')::boolean then r.snapshot -> :lang ->> 'title' end as title
+				     from content_revision r join content_item c on c.id = r.content_id and r.created_at <= c.published_at
+				     where i.id is null and r.content_id = s.place_id order by r.version desc limit 1) was on true
 				 where d.itinerary_id = :id order by d.day_no, s.position""").param("lang", lang.name()).param("id", itinerary)
 			.query((RowCallbackHandler) rs -> {
 				StopPlace place = rs.getObject("id") == null ? null : new StopPlace(rs.getObject("id", UUID.class),
@@ -233,7 +238,8 @@ public class PublicContentRepository {
 						position(rs));
 				stops.computeIfAbsent(rs.getObject("day_id", UUID.class), day -> new ArrayList<>())
 					.add(new Stop(rs.getInt("position"), place,
-							place == null && rs.getObject("place_id") != null, rs.getObject("suggested_time", LocalTime.class), rs.getString("note"),
+							place == null && rs.getObject("place_id") != null, rs.getString("place_name"),
+							rs.getObject("suggested_time", LocalTime.class), rs.getString("note"),
 							rs.getBigDecimal("leg_distance_km"), number(rs, "leg_minutes")));
 			});
 		return jdbc.sql("select d.id, d.day_no, d.distance_km, d.travel_minutes, d.meals, " + text("d.title", lang) + " as title, "
