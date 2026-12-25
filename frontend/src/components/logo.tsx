@@ -1,17 +1,15 @@
 import Image from "next/image";
 
 /**
- * A trip map in the shape of Hà Giang: the loop road, its stops and a pin at Lũng Cú.
+ * Hà Giang's outline with a road leading to a map pin.
  * Decorative: always shown next to the site name. Outline simplified from Natural Earth (public domain).
  */
-export function LogoMark({ height = 72, onDark = false }: { height?: number; onDark?: boolean }) {
-  // Small sizes have thicker lines and fewer details.
-  const small = height < 120;
+export function LogoMark({ height = 64, onDark = false }: { height?: number; onDark?: boolean }) {
   return (
     <Image
-      src={`/brand/logo-${onDark ? "dark" : "light"}${small ? "-small" : ""}.svg`}
+      src={onDark ? "/brand/logo-dark.svg" : "/brand/logo-light.svg"}
       alt=""
-      width={Math.round((height * 900) / (small ? 1155 : 1070))}
+      width={Math.round((height * 870) / 1150)}
       height={height}
       loading="eager"
     />
