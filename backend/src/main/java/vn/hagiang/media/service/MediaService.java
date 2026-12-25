@@ -1,15 +1,21 @@
 package vn.hagiang.media.service;
 
+import java.io.IOException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.TimeUnit;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
@@ -18,6 +24,7 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.util.unit.DataSize;
+import org.springframework.web.multipart.MultipartFile;
 
 import vn.hagiang.cms.domain.CmsNotFoundException;
 import vn.hagiang.cms.domain.CmsPrincipal;
@@ -59,6 +66,11 @@ public class MediaService {
 
 	private final int reminderDays;
 
+	/** One photo at a time, so memory use does not grow with the number of uploads. */
+	private final Semaphore processing = new Semaphore(1);
+
+	private final Duration queueWait = Duration.ofSeconds(30);
+
 	MediaService(MediaRepository media, MediaStorage storage, ImageProcessor images, ContentService contents, AuditService audit,
 			TransactionTemplate transaction, @Value("${media.max-size}") DataSize maxSize,
 			@Value("${media.expiry-reminder-days}") int reminderDays) {
@@ -89,9 +101,9 @@ public class MediaService {
 		return media.search(filter, today().plusDays(reminderDays), PAGE_SIZE + 1, page * PAGE_SIZE);
 	}
 
-	/** FR-CMS-04, UC-27: licenses that have run out or soon will. */
-	public List<MediaRow> expiring() {
-		return media.findExpiring(today().plusDays(reminderDays), REMINDER_LIMIT);
+	/** FR-CMS-04, UC-27: licenses that have run out or soon will, and public photos that lost their consent. */
+	public List<MediaRow> needingAttention() {
+		return media.findNeedingAttention(today().plusDays(reminderDays), REMINDER_LIMIT);
 	}
 
 	public MediaRow get(UUID id) {
@@ -108,13 +120,34 @@ public class MediaService {
 	}
 
 	/** Reading the picture takes seconds, so only the insert runs in a transaction. */
-	public UUID upload(CmsPrincipal actor, byte[] file, MediaForm form) {
-		if (file.length == 0) {
+	public UUID upload(CmsPrincipal actor, MultipartFile file, MediaForm form) throws IOException {
+		if (file.isEmpty()) {
 			throw new CmsRuleException("Chọn file ảnh.");
 		}
-		if (file.length > maxSize.toBytes()) {
+		if (file.getSize() > maxSize.toBytes()) {
 			throw new CmsRuleException("Ảnh quá nặng, tối đa " + maxSize.toMegabytes() + " MB.");
 		}
+		// While waiting the file stays on disk; it is read into memory only when its turn comes.
+		boolean turn = false;
+		try {
+			turn = processing.tryAcquire(queueWait.toMillis(), TimeUnit.MILLISECONDS);
+			if (!turn) {
+				throw new CmsRuleException("Đang có nhiều ảnh được xử lý. Đợi một phút rồi tải lại.");
+			}
+			return store(actor, file.getBytes(), form);
+		}
+		catch (InterruptedException ex) {
+			Thread.currentThread().interrupt();
+			throw new IllegalStateException(ex);
+		}
+		finally {
+			if (turn) {
+				processing.release();
+			}
+		}
+	}
+
+	private UUID store(CmsPrincipal actor, byte[] file, MediaForm form) {
 		String checksum = sha256(file);
 		media.findByChecksum(checksum).ifPresent(existing -> {
 			throw new DuplicatePhotoException(existing);
@@ -140,18 +173,24 @@ public class MediaService {
 	}
 
 	/** Takes effect at once, also for photos that are public: rights are facts about the photo, not content. */
-	public void update(CmsPrincipal actor, UUID id, MediaForm form) {
+	public void update(CmsPrincipal actor, UUID id, int version, MediaForm form) {
 		transaction.executeWithoutResult(status -> {
-			MediaRow before = get(id);
+			MediaRow before = media.lock(id).orElseThrow(CmsNotFoundException::new);
+			if (before.version() != version) {
+				throw new CmsRuleException("Có người vừa sửa thông tin ảnh này. Nội dung bạn nhập vẫn còn ở đây nhưng chưa được lưu. "
+						+ "Mở lại ảnh ở tab khác để xem bản mới rồi sửa trên đó.");
+			}
 			media.update(id, form);
-			audit.record(actor.id(), "MEDIA_CHANGED", ENTITY, id, summary(before), summary(form));
+			Map<String, Object> after = summary(form);
+			after.put("also_changed", unnamedChanges(before, form));
+			audit.record(actor.id(), "MEDIA_CHANGED", ENTITY, id, summary(before), after);
 		});
 	}
 
 	/** UC-24 A5. */
 	public void delete(CmsPrincipal actor, UUID id) {
-		MediaRow before = get(id);
-		transaction.executeWithoutResult(status -> {
+		MediaRow deleted = transaction.execute(status -> {
+			MediaRow before = media.lock(id).orElseThrow(CmsNotFoundException::new);
 			List<Usage> usages = contents.usages(id);
 			if (!usages.isEmpty()) {
 				throw new CmsRuleException(ContentService.inUse(usages));
@@ -163,8 +202,24 @@ public class MediaService {
 				throw new CmsRuleException("Ảnh vừa được gắn vào một bài, không xóa được.");
 			}
 			audit.record(actor.id(), "MEDIA_DELETED", ENTITY, id, summary(before), null);
+			return before;
 		});
-		storage.delete(id, before.storageKey());
+		storage.delete(id, deleted.storageKey());
+	}
+
+	/** Which of the personal fields changed, without their values. */
+	private static List<String> unnamedChanges(MediaRow before, MediaForm after) {
+		List<String> names = new ArrayList<>();
+		if (!Objects.equals(before.author(), after.author())) {
+			names.add("author");
+		}
+		if (!Objects.equals(before.sourceUrl(), after.sourceUrl())) {
+			names.add("source_url");
+		}
+		if (!Objects.equals(before.consentRef(), after.showsPeople() ? after.consentRef() : null)) {
+			names.add("consent_ref");
+		}
+		return names;
 	}
 
 	private static Map<String, Object> summary(MediaForm f) {

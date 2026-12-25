@@ -17,7 +17,9 @@ import vn.hagiang.media.dto.MediaRow;
 public class MediaRepository {
 
 	private static final String ROW = """
-			select m.*, exists (select 1 from media_usage u where u.media_id = m.id) as used from media_asset m
+			select m.* from (
+			    select a.*, exists (select 1 from media_usage u join content_item c on c.id = u.content_id
+			                        where u.media_id = a.id and c.status = 'PUBLISHED') as live from media_asset a) m
 			""";
 
 	private final JdbcClient jdbc;
@@ -28,6 +30,12 @@ public class MediaRepository {
 
 	public Optional<MediaRow> find(UUID id) {
 		return jdbc.sql(ROW + "where m.id = ?").param(id).query(MediaRow.class).optional();
+	}
+
+	/** Two statements, as in ContentRepository.lock. */
+	public Optional<MediaRow> lock(UUID id) {
+		jdbc.sql("select id from media_asset where id = ? for update").param(id).query(UUID.class).optional();
+		return find(id);
 	}
 
 	public List<MediaRow> findAll(Collection<UUID> ids) {
@@ -52,9 +60,11 @@ public class MediaRepository {
 			.param("limit", limit).param("offset", offset).query(MediaRow.class).list();
 	}
 
-	/** FR-CMS-04: soonest first, photos in use before the rest. */
-	public List<MediaRow> findExpiring(LocalDate by, int limit) {
-		return jdbc.sql(ROW + "where m.license_expires_at <= ? order by used desc, m.license_expires_at, m.id limit ?")
+	/** FR-CMS-04, D-20: photos the public sees first, then soonest first. */
+	public List<MediaRow> findNeedingAttention(LocalDate by, int limit) {
+		return jdbc.sql(ROW + """
+				where m.license_expires_at <= ? or (m.live and m.consent_status = 'MISSING')
+				order by m.live desc, m.license_expires_at, m.id limit ?""")
 			.params(by, limit).query(MediaRow.class).list();
 	}
 
@@ -71,7 +81,7 @@ public class MediaRepository {
 	public void update(UUID id, MediaForm f) {
 		jdbc.sql("""
 				update media_asset set author = ?, license = ?, source_url = ?, license_expires_at = ?, shows_people = ?,
-				    consent_status = ?, consent_ref = ? where id = ?""")
+				    consent_status = ?, consent_ref = ?, version = version + 1 where id = ?""")
 			.params(f.author(), f.license(), f.sourceUrl(), f.licenseExpiresAt(), f.showsPeople(), f.consentStatus().name(),
 					f.showsPeople() ? f.consentRef() : null, id)
 			.update();

@@ -12,6 +12,7 @@ import java.util.Iterator;
 
 import javax.imageio.IIOImage;
 import javax.imageio.ImageIO;
+import javax.imageio.ImageReadParam;
 import javax.imageio.ImageReader;
 import javax.imageio.ImageWriteParam;
 import javax.imageio.ImageWriter;
@@ -36,7 +37,10 @@ class ImageProcessor {
 	private static final int THUMB_SIZE = 480;
 
 	/** A small file can claim a huge picture; checked before any pixel is decoded. */
-	private static final long MAX_PIXELS = 50_000_000;
+	private static final long MAX_PIXELS = 65_000_000;
+
+	/** What one decoded picture may take. Enough for an 8 bit photo of MAX_PIXELS; others are read in lower resolution. */
+	private static final long MAX_DECODED_BYTES = 200_000_000;
 
 	private static final String UNREADABLE = "File không phải ảnh JPEG hoặc PNG đọc được.";
 
@@ -44,8 +48,8 @@ class ImageProcessor {
 	record Processed(String extension, String mime, int width, int height, byte[] web, byte[] thumb) {
 	}
 
-	/** One at a time: a decoded photo takes up to a few hundred megabytes. */
-	synchronized Processed process(byte[] file) {
+	/** Takes up to a few hundred megabytes; the caller limits how many run at once. */
+	Processed process(byte[] file) {
 		try (ImageInputStream in = new MemoryCacheImageInputStream(new ByteArrayInputStream(file))) {
 			Iterator<ImageReader> readers = ImageIO.getImageReaders(in);
 			if (!readers.hasNext()) {
@@ -62,10 +66,10 @@ class ImageProcessor {
 				int width = reader.getWidth(0);
 				int height = reader.getHeight(0);
 				if ((long) width * height > MAX_PIXELS) {
-					throw new CmsRuleException("Ảnh quá lớn, tối đa 50 triệu điểm ảnh.");
+					throw new CmsRuleException("Ảnh quá lớn, tối đa 65 triệu điểm ảnh.");
 				}
 				int orientation = jpeg ? ExifOrientation.of(file) : 1;
-				BufferedImage web = turn(shrink(reader.read(0), WEB_SIZE), orientation);
+				BufferedImage web = turn(shrink(read(reader, jpeg, (long) width * height), WEB_SIZE), orientation);
 				boolean sideways = orientation >= 5;
 				return new Processed(jpeg ? "jpg" : "png", jpeg ? "image/jpeg" : "image/png", sideways ? height : width,
 						sideways ? width : height, encode(web), encode(shrink(web, THUMB_SIZE)));
@@ -81,6 +85,14 @@ class ImageProcessor {
 			// Broken files make the decoder fail in many ways, and all of them mean the same here.
 			throw new CmsRuleException(UNREADABLE);
 		}
+	}
+
+	private static BufferedImage read(ImageReader reader, boolean jpeg, long pixels) throws IOException {
+		int bits = jpeg ? 24 : reader.getRawImageType(0).getColorModel().getPixelSize();
+		int step = (int) Math.ceil(Math.sqrt((double) pixels * bits / 8 / MAX_DECODED_BYTES));
+		ImageReadParam param = reader.getDefaultReadParam();
+		param.setSourceSubsampling(step, step, 0, 0);
+		return reader.read(0, param);
 	}
 
 	/** Halves repeatedly before the last step; one big step would skip pixels and look jagged. */

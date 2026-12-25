@@ -96,8 +96,11 @@ public class ContentRepository {
 				    and r.locale = t.locale and r.kind = t.kind and r.old_slug = t.slug""").param(id).update();
 	}
 
+	/** clock_timestamp: a save that waited for a publish to finish must not look older than that publish. */
 	public void insertRevision(UUID id, int version, String snapshot, UUID author) {
-		jdbc.sql("insert into content_revision (content_id, version, snapshot, created_by) values (?, ?, cast(? as jsonb), ?)")
+		jdbc.sql("""
+				insert into content_revision (content_id, version, snapshot, created_by, created_at)
+				values (?, ?, cast(? as jsonb), ?, clock_timestamp())""")
 			.params(id, version, snapshot, author).update();
 	}
 

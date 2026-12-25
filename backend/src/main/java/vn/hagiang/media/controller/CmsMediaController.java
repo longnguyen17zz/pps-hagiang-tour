@@ -70,45 +70,50 @@ class CmsMediaController {
 
 	@GetMapping("/new")
 	String newForm(Model model) {
-		return form(null, EMPTY, List.of(), model);
+		return form(null, 0, EMPTY, List.of(), model);
 	}
 
 	@PostMapping
 	String upload(@AuthenticationPrincipal CmsPrincipal me, @Valid @ModelAttribute("form") MediaForm form, BindingResult result,
 			@RequestParam MultipartFile file, Model model, RedirectAttributes flash) throws IOException {
 		if (result.hasErrors()) {
-			return form(null, form, messages(result), model);
+			return form(null, 0, form, messages(result), model);
 		}
 		try {
-			UUID id = media.upload(me, file.getBytes(), form);
+			UUID id = media.upload(me, file, form);
 			flash.addFlashAttribute("notice", "Đã tải ảnh lên.");
 			return "redirect:/cms/media/" + id;
 		}
 		catch (DuplicatePhotoException ex) {
 			model.addAttribute("existing", ex.existing());
-			return form(null, form, List.of(ex.getMessage()), model);
+			return form(null, 0, form, List.of(ex.getMessage()), model);
 		}
 		catch (CmsRuleException ex) {
-			return form(null, form, List.of(ex.getMessage()), model);
+			return form(null, 0, form, List.of(ex.getMessage()), model);
 		}
 	}
 
 	@GetMapping("/{id}")
 	String edit(@PathVariable UUID id, Model model) {
 		MediaRow m = media.get(id);
-		return form(m, new MediaForm(m.author(), m.license(), m.sourceUrl(), m.licenseExpiresAt(), m.showsPeople(), m.consentRef()),
+		return form(m, m.version(), new MediaForm(m.author(), m.license(), m.sourceUrl(), m.licenseExpiresAt(), m.showsPeople(), m.consentRef()),
 				List.of(), model);
 	}
 
 	@PostMapping("/{id}")
-	String save(@AuthenticationPrincipal CmsPrincipal me, @PathVariable UUID id, @Valid @ModelAttribute("form") MediaForm form,
-			BindingResult result, Model model, RedirectAttributes flash) {
+	String save(@AuthenticationPrincipal CmsPrincipal me, @PathVariable UUID id, @RequestParam int version,
+			@Valid @ModelAttribute("form") MediaForm form, BindingResult result, Model model, RedirectAttributes flash) {
 		if (result.hasErrors()) {
-			return form(media.get(id), form, messages(result), model);
+			return form(media.get(id), version, form, messages(result), model);
 		}
-		media.update(me, id, form);
-		flash.addFlashAttribute("notice", "Đã lưu.");
-		return "redirect:/cms/media/" + id;
+		try {
+			media.update(me, id, version, form);
+			flash.addFlashAttribute("notice", "Đã lưu.");
+			return "redirect:/cms/media/" + id;
+		}
+		catch (CmsRuleException ex) {
+			return form(media.get(id), version, form, List.of(ex.getMessage()), model);
+		}
 	}
 
 	@PostMapping("/{id}/remove")
@@ -140,8 +145,9 @@ class CmsMediaController {
 		model.addAttribute("hasNext", found.size() > MediaService.PAGE_SIZE && safePage < LAST_PAGE);
 	}
 
-	private String form(MediaRow item, MediaForm form, List<String> problems, Model model) {
+	private String form(MediaRow item, int version, MediaForm form, List<String> problems, Model model) {
 		model.addAttribute("item", item);
+		model.addAttribute("version", version);
 		model.addAttribute("m", form);
 		model.addAttribute("problems", problems);
 		model.addAttribute("maxSize", media.maxSize());

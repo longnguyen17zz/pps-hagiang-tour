@@ -13,13 +13,19 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.LockSupport;
+import java.util.function.BooleanSupplier;
 
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /** HG-05c: UC-04, UC-05. */
 class CmsReviewTests extends CmsContentTestBase {
@@ -29,6 +35,9 @@ class CmsReviewTests extends CmsContentTestBase {
 	Cookie publisher;
 
 	String source;
+
+	@Autowired
+	TransactionTemplate transaction;
 
 	@BeforeEach
 	void signInAsPublisher() throws Exception {
@@ -55,6 +64,87 @@ class CmsReviewTests extends CmsContentTestBase {
 		assertThat(one("select actor_id || ' ' || (after ->> 'submitted_by') from audit_log where entity_id = ? "
 				+ "and action = 'CONTENT_PUBLISHED'", id)).isEqualTo(publisherId + " " + editorId);
 		open("/cms/content/" + id).andExpect(content().string(not(containsString("chưa hiện ra công khai"))));
+	}
+
+	@Test
+	void queue_UC04_listsWaitingItemsOldestFirst() throws Exception {
+		UUID first = submitted("Gửi trước");
+		UUID second = submitted("Gửi sau");
+		as(publisher, () -> {
+			String queue = queueFrom(first);
+			assertThat(queue).contains("TEST Gửi trước " + tag, "TEST Gửi sau " + tag, one("select email from cms_user where id = ?", editorId));
+			assertThat(queue.indexOf("/cms/reviews/" + first)).isLessThan(queue.indexOf("/cms/reviews/" + second));
+		});
+		publish(first, 0);
+		as(publisher, () -> assertThat(queueFrom(second)).doesNotContain("/cms/reviews/" + first));
+	}
+
+	/** Pages from the one holding this item on; other tests leave items waiting too. */
+	private String queueFrom(UUID id) throws Exception {
+		StringBuilder pages = new StringBuilder();
+		for (int page = 0; page < 50; page++) {
+			String html = open("/cms/reviews?page=" + page).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+			if (html.contains("/cms/reviews/" + id) || !pages.isEmpty()) {
+				pages.append(html);
+			}
+			if (!html.contains("page=" + (page + 1))) {
+				break;
+			}
+		}
+		assertThat(pages).as("item in the queue").isNotEmpty();
+		return pages.toString();
+	}
+
+	@Test
+	void publish_UC25_A3_keepsAPublicItemFromLosingItsLastSource() throws Exception {
+		UUID id = published("Mất nguồn");
+		save(id, 0, complete("Mất nguồn", "sourceIds[0]", ""));
+		submit(id, 1);
+		assertThat(errorOf(publish(id, 1))).contains("Thiếu nguồn");
+		assertThat(one("select source_id::text from content_source where content_id = ?", id)).isEqualTo(source);
+	}
+
+	@Test
+	void publish_UC27_newCheckDateEndsTheReminder() throws Exception {
+		UUID id = published("Hết hạn", "checkedAt", "2026-01-01", "checkDueAt", "2026-02-01");
+		open("/cms").andExpect(content().string(containsString("TEST Hết hạn " + tag)));
+		save(id, 0, complete("Hết hạn", "checkedAt", LocalDate.now().minusDays(1).toString(), "checkDueAt",
+				LocalDate.now().plusDays(90).toString())).andExpect(status().is3xxRedirection());
+		submit(id, 1);
+		publish(id, 1);
+		open("/cms").andExpect(content().string(not(containsString("TEST Hết hạn " + tag))));
+	}
+
+	/** The save starts first but has to wait for the publish, so it is not part of what was published. */
+	@Test
+	void save_UC04_thatWaitedForAPublishCountsAsANewEdit() throws Exception {
+		UUID id = published("Chen ngang");
+		CompletableFuture<Void> save = transaction.execute(tx -> {
+			jdbc.queryForList("select id from content_item where id = ? for update", id);
+			CompletableFuture<Void> waiting = CompletableFuture.runAsync(() -> {
+				try {
+					save(id, 0, complete("Bản chen ngang"));
+				}
+				catch (Exception ex) {
+					throw new IllegalStateException(ex);
+				}
+			});
+			await("the save to wait for our lock", () -> count("select count(*) from pg_locks where not granted") > 0);
+			jdbc.update("update content_item set published_at = clock_timestamp() where id = ?", id);
+			return waiting;
+		});
+		save.get(20, TimeUnit.SECONDS);
+		open("/cms/content/" + id).andExpect(content().string(containsString("chưa hiện ra công khai")));
+		submit(id, 1);
+		assertThat(count("select count(*) from approval_flow where content_id = ? and status = 'PENDING'", id)).isEqualTo(1);
+	}
+
+	private static void await(String what, BooleanSupplier done) {
+		long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(15);
+		while (!done.getAsBoolean()) {
+			assertThat(System.nanoTime()).as("waiting for " + what).isLessThan(end);
+			LockSupport.parkNanos(20_000_000);
+		}
 	}
 
 	@Test
@@ -338,14 +428,14 @@ class CmsReviewTests extends CmsContentTestBase {
 		return place(name, concat(new String[] { "vi.ready", "true", "checkedAt", "2026-12-01", "sourceIds[0]", source }, extra));
 	}
 
-	private UUID submitted(String name) throws Exception {
-		UUID id = create("PLACE", complete(name));
+	private UUID submitted(String name, String... extra) throws Exception {
+		UUID id = create("PLACE", complete(name, extra));
 		submit(id, 0);
 		return id;
 	}
 
-	private UUID published(String name) throws Exception {
-		UUID id = submitted(name);
+	private UUID published(String name, String... extra) throws Exception {
+		UUID id = submitted(name, extra);
 		publish(id, 0);
 		assertThat(state(id)).isEqualTo("PUBLISHED");
 		return id;

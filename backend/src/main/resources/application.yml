@@ -27,7 +27,7 @@ spring:
   servlet:
     multipart:
       max-file-size: ${media.max-size}
-      max-request-size: 20MB
+      max-request-size: 60MB # keep above media.max-size
   session:
     timeout: 8h # D-18, counted from the last request
 
@@ -39,8 +39,8 @@ cms:
 
 media:
   dir: ${MEDIA_DIR:media-data}
-  max-size: 15MB # proposed, BQ-20
-  expiry-reminder-days: 30 # proposed, BQ-20
+  max-size: 50MB # D-23
+  expiry-reminder-days: 30 # D-23
 
 server:
   tomcat:

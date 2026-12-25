@@ -88,7 +88,7 @@ document.addEventListener("click", (event) => {
       if (row.nextElementSibling) row.nextElementSibling.after(row);
       break;
     case "remove": {
-      const stops = row.querySelectorAll('[data-list="stops"] > [data-row]').length;
+      const stops = [...row.querySelectorAll('[data-list="stops"] > [data-row]')].filter(filled).length;
       const question = stops ? `Bỏ ngày này sẽ mất ${stops} điểm dừng. Tiếp tục?` : "Bỏ mục này?";
       if (filled(row) && !confirm(question)) return;
       row.remove();

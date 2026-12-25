@@ -522,7 +522,7 @@ T: thêm, X: xem, S: sửa, D: xóa. ADMIN chỉ có quyền ở những dòng g
 
 ### UC-27: Xử lý nhắc hạn
 
-1. Trang chính CMS hiện ảnh sắp hết quyền và nội dung quá hạn kiểm tra, nếu có đặt hạn.
+1. Trang chính CMS hiện ảnh sắp hết quyền, ảnh đang công khai mà thiếu đồng ý, và nội dung quá hạn kiểm tra, nếu có đặt hạn.
 2. EDITOR kiểm tra lại, sửa ngày kiểm tra hoặc thay ảnh trên bản nháp mới, rồi gửi duyệt.
 
 - **A1** Quá hạn kiểm tra: chỉ nhắc, không tự gỡ bài (D-12).

@@ -379,8 +379,9 @@ public class ContentDraft {
 		return vi.title != null ? vi.title : en.title;
 	}
 
+	/** A few typed characters like 1E600000000 would round to a gigabyte of digits; the validator refuses those. */
 	private static BigDecimal oneDecimal(BigDecimal value) {
-		return value == null ? null : value.setScale(1, RoundingMode.HALF_UP);
+		return value == null || Math.abs((long) value.scale()) > 20 ? value : value.setScale(1, RoundingMode.HALF_UP);
 	}
 
 }

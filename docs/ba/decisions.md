@@ -30,6 +30,7 @@ D-01 đến D-08 theo brief triển khai. Từ D-09 theo trao đổi với PO ng
 | D-20 | Ảnh đang hiển thị mà hết quyền thì tự ẩn riêng ảnh đó, bài vẫn hiện, CMS nhắc thay ảnh (từ BQ-14) |
 | D-21 | Người đọc báo thông tin sai qua địa chỉ email ở cuối trang, không làm form (từ BQ-17) |
 | D-22 | Hồ sơ khách gồm email, tên hiển thị, ngôn ngữ, trạng thái. Không thu số điện thoại, giấy tờ (từ BQ-19) |
+| D-23 | Ảnh lấy đủ dùng, không giữ mức 15 MB. Trần kỹ thuật để bảo vệ máy chủ: JPEG và PNG, 50 MB và 65 triệu điểm ảnh; nhắc trước khi hết quyền 30 ngày. Đổi được trong `application.yml` (từ BQ-20) |
 
 ## 2. Còn mở
 
@@ -38,7 +39,6 @@ D-01 đến D-08 theo brief triển khai. Từ D-09 theo trao đổi với PO ng
 | BQ-03 | Mẫu CSV có khớp dữ liệu thực địa không? Danh sách giá trị cho độ khó của lịch trình và loại xe khách? | Phòng Data | HG-08 | |
 | BQ-05 | Dùng nguồn tile bản đồ nào? | PO | HG-10 | OpenFreeMap khi phát triển, thử PMTiles cho production, xem [ADR-0002](../adr/0002-map.md) |
 | BQ-06 | Sáu câu hỏi pháp lý trong [charter](charter.md) | Luật sư | HG-10, HG-14 | |
-| BQ-07 | Tên, logo, màu và phong cách thiết kế? | PO | HG-03 | |
+| BQ-07 | Tên, logo, màu và phong cách thiết kế? | PO | HG-03 | Đã gửi PO bốn phương án tên và logo, chờ chọn |
 | BQ-08 | RPO 24 giờ và RTO 4 giờ có phù hợp không? | PO | HG-11 | |
 | BQ-09 | KPI tháng 1, 2, 3? | PO | HG-12 | Danh sách chỉ số trong [BRD](BRD.md) |
-| BQ-20 | Giới hạn ảnh tải lên và số ngày nhắc trước khi hết quyền? | PO | Không chặn | Đang chạy theo đề xuất: JPEG và PNG, tối đa 15 MB và 50 triệu điểm ảnh, nhắc trước 30 ngày. Dung lượng và số ngày đổi được trong `application.yml` |

@@ -25,7 +25,7 @@ class CmsDashboardController {
 	@GetMapping("/cms")
 	String home(@AuthenticationPrincipal CmsPrincipal me, Model model) {
 		if (me.has("EDITOR") || me.has("PUBLISHER")) {
-			model.addAttribute("photos", media.expiring());
+			model.addAttribute("photos", media.needingAttention());
 			model.addAttribute("overdue", contents.overdue());
 			model.addAttribute("today", MediaService.today());
 			model.addAttribute("reminderDays", media.reminderDays());

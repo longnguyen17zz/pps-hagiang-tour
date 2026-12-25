@@ -13,7 +13,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.color.ColorSpace;
 import java.awt.image.BufferedImage;
+import java.awt.image.DataBuffer;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -21,6 +23,7 @@ import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Arrays;
@@ -28,11 +31,13 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Stream;
 import java.util.zip.CRC32;
 
 import javax.imageio.ImageIO;
+import javax.imageio.ImageTypeSpecifier;
 
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.BeforeEach;
@@ -40,10 +45,15 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
+
+import vn.hagiang.media.service.MediaService;
 
 /** HG-06: UC-24, UC-27, and the photo rules of UC-04. Pictures are drawn by the test. */
 class CmsMediaTests extends CmsContentTestBase {
@@ -52,6 +62,9 @@ class CmsMediaTests extends CmsContentTestBase {
 
 	@Value("${media.dir}")
 	Path folder;
+
+	@Autowired
+	MediaService media;
 
 	Cookie publisher;
 
@@ -111,15 +124,59 @@ class CmsMediaTests extends CmsContentTestBase {
 		crc.update(hugeClaim, 12, 17);
 		ByteBuffer.wrap(hugeClaim).putInt(29, (int) crc.getValue());
 		String[][] expected = { { "không phải ảnh" }, { "không phải ảnh" }, { "không phải ảnh" }, { "không phải ảnh" },
-				{ "50 triệu điểm ảnh" }, { "Chọn file ảnh" }, { "tối đa 15 MB" } };
+				{ "65 triệu điểm ảnh" }, { "Chọn file ảnh" }, { "tối đa 50 MB" } };
 		byte[][] files = { "<script>alert(1)</script>".getBytes(), "<svg xmlns=\"http://www.w3.org/2000/svg\"/>".getBytes(),
-				picture("gif", 20, 20), broken, hugeClaim, new byte[0], new byte[15 * 1024 * 1024 + 1] };
+				picture("gif", 20, 20), broken, hugeClaim, new byte[0], new byte[50 * 1024 * 1024 + 1] };
 		List<String> before = stored();
 		for (int i = 0; i < files.length; i++) {
 			assertThat(upload(files[i]).getResponse().getContentAsString()).as("file " + i).contains(expected[i][0], "TEST tác giả " + tag);
 		}
 		assertThat(count("select count(*) from media_asset where author = ?", "TEST tác giả " + tag)).isZero();
 		assertThat(stored()).isEqualTo(before);
+	}
+
+	/** 16 bits per channel take 8 bytes a pixel: read in lower resolution instead of filling the memory. */
+	@Test
+	void upload_UC24_readsDeepColorPicturesWithoutFillingTheMemory() throws Exception {
+		BufferedImage deep = ImageTypeSpecifier.createInterleaved(ColorSpace.getInstance(ColorSpace.CS_sRGB), new int[] { 0, 1, 2, 3 },
+				DataBuffer.TYPE_USHORT, true, false).createBufferedImage(6000, 4500);
+		Graphics2D g = deep.createGraphics();
+		g.setColor(new Color(ThreadLocalRandom.current().nextInt(0x1000000)));
+		g.fillRect(0, 0, 6000, 4500);
+		g.dispose();
+		ByteArrayOutputStream file = new ByteArrayOutputStream();
+		assertThat(ImageIO.write(deep, "png", file)).isTrue();
+		UUID id = idFrom(upload(file.toByteArray()));
+		assertThat(one("select width || 'x' || height from media_asset where id = ?", id)).isEqualTo("6000x4500");
+		assertSize(shown(id, false), 2048, 1536);
+	}
+
+	@Test
+	void upload_UC24_asksToTryAgainWhenOtherPhotosTakeTooLong() throws Exception {
+		Semaphore processing = (Semaphore) ReflectionTestUtils.getField(media, "processing");
+		Object wait = ReflectionTestUtils.getField(media, "queueWait");
+		processing.acquire();
+		ReflectionTestUtils.setField(media, "queueWait", Duration.ofMillis(50));
+		try {
+			assertThat(upload(picture("jpg", 30, 30)).getResponse().getContentAsString()).contains("Đang có nhiều ảnh", "TEST tác giả " + tag);
+		}
+		finally {
+			ReflectionTestUtils.setField(media, "queueWait", wait);
+			processing.release();
+		}
+		photo();
+	}
+
+	@Test
+	void change_UC24_refusesToUndoWhatAColleagueSaved() throws Exception {
+		UUID id = idFrom(upload(picture("jpg", 50, 50), "showsPeople", "true", "consentRef", "TEST-HS-1"));
+		change(id, 0, "showsPeople", "true").andExpect(redirectedUrl("/cms/media/" + id));
+		change(id, 0, "showsPeople", "true", "consentRef", "TEST-HS-1", "license", "TEST gõ dở").andExpect(status().isOk())
+			.andExpect(content().string(allOf(containsString("Có người vừa sửa"), containsString("TEST gõ dở"))));
+		assertThat(one("select consent_status || version from media_asset where id = ?", id)).isEqualTo("MISSING1");
+		assertThat(actions(id)).containsExactly("MEDIA_UPLOADED", "MEDIA_CHANGED");
+		assertThat(one("select after ->> 'also_changed' from audit_log where entity_id = ? and action = 'MEDIA_CHANGED'", id))
+			.isEqualTo("[\"consent_ref\"]");
 	}
 
 	@ParameterizedTest
@@ -251,7 +308,8 @@ class CmsMediaTests extends CmsContentTestBase {
 		assertThat(one(used, id)).isEqualTo(old.toString());
 		assertThat(send("/cms/media/" + fresh + "/remove").andReturn().getFlashMap().keySet()).contains("error");
 		submit(id, 1);
-		as(publisher, () -> open("/cms/reviews/" + id).andExpect(content().string(containsString("Ảnh 1 › File ảnh"))));
+		as(publisher, () -> open("/cms/reviews/" + id).andExpect(content().string(allOf(containsString("Ảnh 1 › File ảnh"),
+				containsString("/" + old + "/file?thumb=true"), containsString("/" + fresh + "/file?thumb=true")))));
 		publish(id, 1);
 		assertThat(one(used, id)).isEqualTo(fresh.toString());
 
@@ -281,6 +339,18 @@ class CmsMediaTests extends CmsContentTestBase {
 		assertThat(state(overdue)).as("A1: only a reminder").isEqualTo("PUBLISHED");
 		mvc.perform(get("/cms").cookie(signIn(user("ADMIN")))).andExpect(status().isOk())
 			.andExpect(content().string(not(containsString("Bài quá hạn"))));
+	}
+
+	@Test
+	void home_UC27_listsPublicPhotosThatLostTheirConsent() throws Exception {
+		UUID photo = idFrom(upload(picture("jpg", 50, 50), "showsPeople", "true", "consentRef", "TEST-HS-1"));
+		UUID id = create("PLACE", complete("Rút đồng ý", photo));
+		submit(id, 0);
+		publish(id, 0);
+		assertThat(state(id)).isEqualTo("PUBLISHED");
+		open("/cms").andExpect(content().string(not(containsString("/cms/media/" + photo))));
+		change(photo, "showsPeople", "true");
+		open("/cms").andExpect(content().string(containsString("/cms/media/" + photo)));
 	}
 
 	// Roles
@@ -331,8 +401,13 @@ class CmsMediaTests extends CmsContentTestBase {
 	}
 
 	private void change(UUID id, String... fields) throws Exception {
-		send("/cms/media/" + id, rights(fields).entrySet().stream().flatMap(e -> Stream.of(e.getKey(), e.getValue()))
-			.toArray(String[]::new)).andExpect(redirectedUrl("/cms/media/" + id));
+		change(id, Integer.parseInt(one("select version from media_asset where id = ?", id)), fields)
+			.andExpect(redirectedUrl("/cms/media/" + id));
+	}
+
+	private ResultActions change(UUID id, int version, String... fields) throws Exception {
+		return send("/cms/media/" + id, concat(new String[] { "version", String.valueOf(version) }, rights(fields).entrySet().stream()
+			.flatMap(e -> Stream.of(e.getKey(), e.getValue())).toArray(String[]::new)));
 	}
 
 	private Map<String, String> rights(String... fields) {

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -11,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
 
@@ -103,9 +105,10 @@ class CmsContentTests extends CmsContentTestBase {
 	@ParameterizedTest
 	@CsvSource(delimiter = '|', value = { "lat|23.2|vùng Hà Giang", "lat|abc|không hợp lệ", "place.category|NOPE|không hợp lệ",
 			"place.visitMinutesMin|0|Thời gian tham quan", "vi.slug|Có Dấu|Đường dẫn", "sections[0].bodyVi|TEST|Chọn loại",
-			"faqs[0].questionVi|TEST|câu trả lời", "en.body|TEST|thiếu tiêu đề", "checkedAt|32/13/2026|không hợp lệ" })
+			"faqs[0].questionVi|TEST|câu trả lời", "en.body|TEST|thiếu tiêu đề", "checkedAt|32/13/2026|không hợp lệ",
+			"checkDueAt|2026-12-01|phải sau ngày kiểm tra" })
 	void create_UC03_refusesInvalidInputAndKeepsWhatWasTyped(String field, String value, String message) throws Exception {
-		send("/cms/content?kind=PLACE", place("Giữ lại", field, value)).andExpect(status().isOk())
+		send("/cms/content?kind=PLACE", place("Giữ lại", "checkedAt", "2026-12-01", field, value)).andExpect(status().isOk())
 			.andExpect(content().string(allOf(containsString(message), containsString("TEST Giữ lại " + tag))));
 		assertThat(count("select count(*) from translation where title like ?", "%" + tag)).isZero();
 	}
@@ -236,6 +239,14 @@ class CmsContentTests extends CmsContentTestBase {
 		mvc.perform(get("/cms/session")).andExpect(redirectedUrl("/cms/login"));
 	}
 
+	@Test
+	void preview_UC03_survivesDeepNesting() throws Exception {
+		for (String body : new String[] { ">".repeat(50_000) + " TEST", "*a **b ".repeat(6_000) + "c** d*".repeat(6_000) }) {
+			UUID id = create("PLACE", place((body.startsWith(">") ? "Trích dẫn" : "Nhấn mạnh") + " lồng", "vi.body", body));
+			open("/cms/content/" + id + "/preview").andExpect(status().isOk()).andExpect(content().string(containsString("</html>")));
+		}
+	}
+
 	// UC-22
 
 	@Test
@@ -256,6 +267,9 @@ class CmsContentTests extends CmsContentTestBase {
 		for (String[] other : new String[][] { { "kind", "GUIDE" }, { "status", "PUBLISHED" }, { "region", regionId("YEN_MINH") } }) {
 			search("q", tag, other[0], other[1]).andExpect(content().string(containsString(NO_ROWS)));
 		}
+		create("PLACE", place("Đủ hai tiếng", "en.title", "TEST Both " + tag));
+		search("q", tag, "untranslated", "true")
+			.andExpect(content().string(allOf(containsString(row), not(containsString("TEST Đủ hai tiếng " + tag)))));
 		Cookie colleague = signIn(user("PUBLISHER"));
 		mvc.perform(get("/cms/content").cookie(colleague).param("q", tag).param("mine", "true"))
 			.andExpect(content().string(containsString(NO_ROWS)));
@@ -293,6 +307,37 @@ class CmsContentTests extends CmsContentTestBase {
 	}
 
 	@Test
+	void itinerary_UC23_keepsEveryDetailAndANewOrder() throws Exception {
+		String[] fields = { "vi.title", "TEST lịch " + tag, "itinerary.difficulty", "TEST khó", "itinerary.distanceKm", "100.04",
+				"itinerary.days[0].titleVi", "TEST A", "itinerary.days[0].travelMinutes", "90", "itinerary.days[0].overnightRegionId", region,
+				"itinerary.days[0].stops[0].noteVi", "TEST một", "itinerary.days[0].stops[1].noteVi", "TEST hai",
+				"itinerary.days[0].stops[1].legDistanceKm", "12.5", "itinerary.days[0].stops[1].legMinutes", "25",
+				"itinerary.days[1].titleVi", "TEST B" };
+		UUID id = create("ITINERARY", fields);
+		assertThat(one("select concat_ws('|', days, difficulty, distance_km) from itinerary where content_id = ?", id))
+			.isEqualTo("2|TEST khó|100.0");
+		assertThat(one("select travel_minutes || '|' || overnight_region_id from itinerary_day where itinerary_id = ? and day_no = 1", id))
+			.isEqualTo("90|" + region);
+		String stops = "select concat_ws('|', d.day_no, d.title_vi, s.position, s.note_vi, s.leg_distance_km, s.leg_minutes) "
+				+ "from itinerary_day d left join itinerary_stop s on s.day_id = d.id where d.itinerary_id = ? order by d.day_no, s.position";
+		assertThat(all(stops, id)).containsExactly("1|TEST A|1|TEST một", "1|TEST A|2|TEST hai|12.5|25", "2|TEST B");
+		save(id, 0, "vi.title", "TEST lịch " + tag, "itinerary.days[0].titleVi", "TEST B", "itinerary.days[1].titleVi", "TEST A",
+				"itinerary.days[1].stops[0].noteVi", "TEST hai", "itinerary.days[1].stops[1].noteVi", "TEST một");
+		assertThat(all(stops, id)).containsExactly("1|TEST B", "2|TEST A|1|TEST hai", "2|TEST A|2|TEST một");
+	}
+
+	/** Twelve characters that would unfold into hundreds of megabytes of digits. */
+	@ParameterizedTest
+	@ValueSource(strings = { "itinerary.distanceKm", "itinerary.days[0].distanceKm", "itinerary.days[0].stops[0].legDistanceKm" })
+	void itinerary_UC23_refusesNumbersWithHugeExponents(String field) {
+		for (String value : new String[] { "1E600000000", "1E-600000000", "-1", "100000" }) {
+			assertTimeoutPreemptively(Duration.ofSeconds(10), () -> send("/cms/content?kind=ITINERARY", "vi.title", "TEST số " + tag,
+					"itinerary.days[0].titleVi", "TEST", "itinerary.days[0].stops[0].noteVi", "TEST", field, value)
+				.andExpect(status().isOk()).andExpect(content().string(containsString("Số km không hợp lệ."))));
+		}
+	}
+
+	@Test
 	void route_UC23_A4_refusesBadFilesAndKeepsTheOldRoute() throws Exception {
 		UUID id = create("ITINERARY", "vi.title", "TEST tuyến " + tag, "itinerary.days[0].titleVi", "TEST");
 		upload(id, 0, "{\"type\":\"Feature\",\"geometry\":{\"type\":\"LineString\",\"coordinates\":[[105.0,22.8,900],[105.1,23.0]]}}");
@@ -321,6 +366,11 @@ class CmsContentTests extends CmsContentTestBase {
 			.andExpect(content().string(containsString("TEST Dùng nguồn " + tag)));
 		MvcResult refused = send("/cms/sources/" + source + "/remove").andReturn();
 		assertThat(refused.getFlashMap().get("error").toString()).contains("TEST Dùng nguồn " + tag);
+
+		UUID second = create("PLACE", place("Dùng chung", "sourceIds[0]", source));
+		open("/cms/sources/" + source).andExpect(content().string(containsString("TEST Dùng chung " + tag)));
+		save(second, 0, place("Dùng chung"));
+		assertThat(send("/cms/sources/" + source + "/remove").andReturn().getFlashMap().keySet()).as("one item left").contains("error");
 
 		save(id, 0, place("Dùng nguồn"));
 		send("/cms/sources/" + source + "/remove").andExpect(redirectedUrl("/cms/sources"));

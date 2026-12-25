@@ -12,6 +12,7 @@
   </th:block>
   <form method="post" class="narrow" th:attr="enctype=${item == null ? 'multipart/form-data' : null}"
         th:action="${item == null} ? @{/cms/media} : @{/cms/media/{id}(id=${item.id})}">
+    <input type="hidden" name="version" th:if="${item != null}" th:value="${version}">
     <label th:if="${item == null}"><span th:text="${'File JPEG hoặc PNG, tối đa ' + maxSize.toMegabytes() + ' MB'}">File</span>
       <input type="file" name="file" accept="image/jpeg,image/png" th:data-max="${maxSize.toBytes()}" required></label>
     <label th:replace="~{cms/fields :: input('Tác giả', '', 'author', ${m.author}, 'text')}"></label>

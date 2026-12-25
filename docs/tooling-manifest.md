@@ -13,8 +13,8 @@ Ghi lại mọi GitHub Action, MCP, hook, plugin agent trước khi đưa vào d
 | Phần | Nội dung |
 |---|---|
 | `rules/` | Quy tắc backend, frontend, test và phạm vi, nạp theo file đang sửa |
-| `skills/` | `/hg-new-ticket`, `/hg-add-migration`, `/hg-verify`; tự viết, chỉ có hướng dẫn, không kèm script |
-| `agents/` | `code-reviewer` (đọc và chạy lệnh xem), `security-auditor` (chỉ đọc file) |
+| `skills/` | `/hg-new-ticket`, `/hg-add-migration`, `/hg-verify`, `/hg-cross-review`; tự viết, chỉ có hướng dẫn, không kèm script |
+| `agents/` | `code-reviewer` (đọc và chạy lệnh xem), `security-auditor` (chỉ đọc file), `qa-reviewer` (chỉ đọc file, tự viết). Ba agent chấm chéo mỗi ticket theo `/hg-cross-review`; không agent nào được sửa code hay merge |
 | `settings.json` | Quyền chạy lệnh dùng chung: cho phép kiểm tra, hỏi trước khi merge, chặn đọc `.env` và force push |
 | `launch.json` | Cách chạy frontend và backend để xem trước |
 
@@ -36,3 +36,12 @@ PO chỉ định [JCodesMore/ai-website-cloner-template](https://github.com/JCod
 - Dùng phần khảo sát và so sánh: bố cục, kích thước, trạng thái, mobile và desktop.
 - Không dùng phần tải chữ, ảnh, font, logo của trang nguồn. Nội dung lấy từ Phòng Data, nhận diện theo BQ-07.
 - Không dùng khung ứng dụng của họ: cần Node 24 và Next.js bản cũ hơn. Giữ `frontend/` hiện tại.
+
+PO muốn kết hợp thêm hai nguồn sau. Cả hai **chưa cài**.
+
+| Nguồn | Giấy phép | Cách dùng |
+|---|---|---|
+| [Fragma UI](https://fragmaui.io.vn/) ([mã nguồn](https://github.com/minh-kendo25/Fragma-UI)) | MIT | Chép từng file `.tsx` cần dùng, đọc trước khi chép, giữ dòng bản quyền và ghi commit vào đây. Không chạy lệnh cài từ file `.tgz` trên trang của họ. Không dùng ảnh mẫu |
+| [Shatter Type](https://pro.reactbits.dev/docs/components/shatter-type), React Bits Pro | Trả phí, cấm đưa mã vào repo công khai | Không đưa mã của họ vào repo này. Chờ PO chọn: tự viết hiệu ứng tương tự, hoặc mua và chuyển repo sang private |
+
+Hiệu ứng phải tắt khi người dùng bật giảm chuyển động, và tiêu đề vẫn là chữ thật để đọc được bằng trình đọc màn hình và công cụ tìm kiếm.

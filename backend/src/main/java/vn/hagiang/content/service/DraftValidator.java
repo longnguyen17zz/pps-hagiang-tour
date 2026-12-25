@@ -62,6 +62,8 @@ final class DraftValidator {
 			max(SHORT, "Tiêu đề mục thông tin", s.headingVi, s.headingEn);
 			max(LONG, "Mục thông tin", s.bodyVi, s.bodyEn);
 		}
+		require(d.checkedAt == null || d.checkDueAt == null || d.checkDueAt.isAfter(d.checkedAt),
+				"Ngày nhắc kiểm tra lại phải sau ngày kiểm tra.");
 		require(d.photos.stream().noneMatch(p -> p.mediaId == null), "Chọn ảnh cho mọi dòng ảnh.");
 		require(d.photos.stream().map(p -> p.mediaId).distinct().count() == d.photos.size(), "Mỗi ảnh chỉ gắn một lần trong bài.");
 		for (Photo p : d.photos) {
@@ -173,7 +175,7 @@ final class DraftValidator {
 	}
 
 	private void distance(BigDecimal km) {
-		require(km == null || km.signum() >= 0 && km.compareTo(new BigDecimal("99999.9")) <= 0, "Số km không hợp lệ.");
+		require(km == null || km.scale() == 1 && km.signum() >= 0 && km.compareTo(new BigDecimal("99999.9")) <= 0, "Số km không hợp lệ.");
 	}
 
 	private void range(String name, int least, Integer min, Integer max) {
