@@ -26,8 +26,8 @@ spring:
       time: iso
   servlet:
     multipart:
-      max-file-size: 1MB
-      max-request-size: 2MB
+      max-file-size: ${media.max-size}
+      max-request-size: 60MB # keep above media.max-size
   session:
     timeout: 8h # D-18, counted from the last request
 
@@ -37,8 +37,15 @@ cms:
   bootstrap-admin-email: ${CMS_BOOTSTRAP_ADMIN_EMAIL:}
   bootstrap-admin-password: ${CMS_BOOTSTRAP_ADMIN_PASSWORD:}
 
+media:
+  dir: ${MEDIA_DIR:media-data}
+  max-size: 50MB # D-23
+  expiry-reminder-days: 30 # D-23
+
 server:
   tomcat:
+    # Reads the rest of a refused upload, so the browser shows our message instead of "connection reset".
+    max-swallow-size: 100MB
     # A long itinerary sends a few thousand fields; Tomcat drops the request above its default of 1000.
     max-parameter-count: 10000
   error:

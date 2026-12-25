@@ -21,6 +21,29 @@ function renumber() {
   }
 }
 
+const picker = document.getElementById("photo-picker");
+
+async function loadPhotos(page) {
+  const results = picker.querySelector("[data-results]");
+  const query = new URLSearchParams({ q: picker.querySelector("input").value, page });
+  try {
+    const response = await fetch(`/cms/media/picker?${query}`, { redirect: "manual" });
+    if (!response.ok) throw new Error("signed out");
+    results.innerHTML = await response.text(); // our own page, escaped by the server
+  } catch {
+    results.textContent = "Không tải được ảnh. Kiểm tra mạng hoặc đăng nhập lại ở tab khác rồi thử lại.";
+  }
+}
+picker?.querySelector("input").addEventListener("change", () => loadPhotos(0));
+
+document.addEventListener("change", (event) => {
+  const { files, dataset } = event.target;
+  if (!files || !dataset.max) return;
+  const tooBig = files[0]?.size > Number(dataset.max);
+  event.target.setCustomValidity(tooBig ? `File quá nặng, tối đa ${Math.floor(dataset.max / 1048576)} MB.` : "");
+  event.target.reportValidity();
+});
+
 const filled = (row) =>
   [...row.querySelectorAll("input, textarea, select")].some((f) => (f.type === "checkbox" ? f.checked : f.value.trim() !== ""));
 
@@ -37,6 +60,27 @@ document.addEventListener("click", (event) => {
       rowsOf(list).at(-1).querySelector("input, select, textarea").focus();
       return;
     }
+    case "pick":
+      picker.dataset.field = button.closest("[data-row]").querySelector("[data-name=mediaId]").name;
+      picker.showModal();
+      loadPhotos(0);
+      return;
+    case "close":
+      picker.close();
+      return;
+    case "choose": {
+      const field = document.getElementsByName(picker.dataset.field)[0];
+      field.value = button.dataset.id;
+      const image = field.nextElementSibling;
+      image.src = button.querySelector("img").src;
+      image.hidden = false;
+      dirty = true;
+      picker.close();
+      return;
+    }
+    case "page":
+      loadPhotos(button.dataset.page);
+      return;
     case "up":
       if (row.previousElementSibling) row.previousElementSibling.before(row);
       break;
@@ -44,7 +88,7 @@ document.addEventListener("click", (event) => {
       if (row.nextElementSibling) row.nextElementSibling.after(row);
       break;
     case "remove": {
-      const stops = row.querySelectorAll('[data-list="stops"] > [data-row]').length;
+      const stops = [...row.querySelectorAll('[data-list="stops"] > [data-row]')].filter(filled).length;
       const question = stops ? `Bỏ ngày này sẽ mất ${stops} điểm dừng. Tiếp tục?` : "Bỏ mục này?";
       if (filled(row) && !confirm(question)) return;
       row.remove();

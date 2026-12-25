@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -31,12 +32,15 @@ import vn.hagiang.content.dto.ContentFilter;
 import vn.hagiang.content.dto.ContentItem;
 import vn.hagiang.content.dto.ContentRow;
 import vn.hagiang.content.dto.Option;
+import vn.hagiang.content.dto.OverdueRow;
 import vn.hagiang.content.dto.Usage;
 import vn.hagiang.content.dto.VersionRow;
 import vn.hagiang.content.repository.ContentRepository;
 import vn.hagiang.content.repository.ContentRepository.Revision;
 import vn.hagiang.content.repository.DraftWriter;
 import vn.hagiang.content.repository.SourceRepository;
+import vn.hagiang.media.dto.MediaRow;
+import vn.hagiang.media.repository.MediaRepository;
 
 @Service
 public class ContentService {
@@ -53,17 +57,20 @@ public class ContentService {
 
 	private final SourceRepository sources;
 
+	private final MediaRepository media;
+
 	private final RouteFileParser routeFiles;
 
 	private final AuditService audit;
 
 	private final JsonMapper json;
 
-	ContentService(ContentRepository contents, DraftWriter writer, SourceRepository sources, RouteFileParser routeFiles,
-			AuditService audit, JsonMapper json) {
+	ContentService(ContentRepository contents, DraftWriter writer, SourceRepository sources, MediaRepository media,
+			RouteFileParser routeFiles, AuditService audit, JsonMapper json) {
 		this.contents = contents;
 		this.writer = writer;
 		this.sources = sources;
+		this.media = media;
 		this.routeFiles = routeFiles;
 		this.audit = audit;
 		this.json = json;
@@ -159,7 +166,18 @@ public class ContentService {
 
 	/** FR-CMS-02: shown before sending for review, and enforced again when publishing. */
 	public List<String> missingForPublish(ContentDraft draft) {
-		return PublishRules.missing(draft, sources.findTypes(draft.sourceIds), LocalDate.now(VIETNAM));
+		return PublishRules.missing(draft, sources.findTypes(draft.sourceIds), photos(draft), LocalDate.now(VIETNAM));
+	}
+
+	/** The library entries of a draft's photos. Deleted ones are missing from the result. */
+	public Map<UUID, MediaRow> photos(ContentDraft draft) {
+		return media.findAll(draft.photos.stream().map(p -> p.mediaId).toList()).stream()
+			.collect(Collectors.toMap(MediaRow::id, m -> m));
+	}
+
+	/** FR-CMS-04, UC-27 A1: only a reminder, nothing is taken down (D-12). */
+	public List<OverdueRow> overdue() {
+		return contents.findOverdue(LocalDate.now(VIETNAM), 100);
 	}
 
 	/** UC-03 step 6. The version is what the editor looked at, so nobody submits edits they have not seen. */

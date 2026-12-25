@@ -135,7 +135,7 @@ Ràng buộc ở DB: `PUBLISHED` thì phải có `checked_at`, `reviewed_by` và
 | Bảng | Trường | Ghi chú |
 |---|---|---|
 | source | type (FIELD, OFFICIAL, INTERVIEW, WEB), title, url, collected_by, collected_at, rights_note | Nguồn của nội dung |
-| media_asset | storage_key, mime, width, height, checksum | Tệp gốc |
+| media_asset | storage_key, mime, width, height, checksum, version | Tệp gốc |
 | media_asset | author, license, source_url, license_expires_at | Bắt buộc có author và license |
 | media_asset | shows_people, consent_status (NOT_NEEDED, OBTAINED, MISSING), consent_ref | `consent_ref` là mã hồ sơ, không lưu giấy tờ cá nhân trong DB |
 | media_usage | content_id, media_id, position, alt_vi, alt_en, caption_vi, caption_en, is_illustrative | Alt text bắt buộc khi publish. `is_illustrative` thì hiển thị nhãn "ảnh minh họa" |

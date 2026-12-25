@@ -8,5 +8,7 @@
 .idea/
 .vscode/
 .DS_Store
+# Uploaded photos of a backend run outside Docker
+media-data/
 # Internal: contains budget figures, and this repository is public
 *ImplementationBrief*.md

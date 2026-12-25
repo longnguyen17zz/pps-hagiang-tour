@@ -19,7 +19,10 @@ import org.springframework.stereotype.Component;
 @Component
 public class MarkdownRenderer {
 
-	private final Parser parser = Parser.builder().build();
+	/** Rendering is recursive: thousands of nested quotes or emphases would overflow the stack. */
+	private static final int MAX_NESTING = 50;
+
+	private final Parser parser = Parser.builder().maxOpenBlockParsers(MAX_NESTING).maxInlineNesting(MAX_NESTING).build();
 
 	private final HtmlRenderer renderer = HtmlRenderer.builder().escapeHtml(true).sanitizeUrls(true)
 		.nodeRendererFactory(context -> new Dropped()).build();

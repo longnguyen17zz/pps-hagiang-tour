@@ -260,6 +260,8 @@ class CmsContentController {
 
 		public final ContentDraft.Section section = new ContentDraft.Section();
 
+		public final ContentDraft.Photo photo = new ContentDraft.Photo();
+
 		public final ContentDraft.Faq faq = new ContentDraft.Faq();
 
 		public final ContentDraft.Day day = new ContentDraft.Day();

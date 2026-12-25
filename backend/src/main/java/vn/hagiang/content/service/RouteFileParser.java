@@ -19,6 +19,8 @@ class RouteFileParser {
 
 	private static final int MAX_POINTS = 5_000;
 
+	private static final int MAX_BYTES = 1024 * 1024;
+
 	private final JsonMapper json;
 
 	RouteFileParser(JsonMapper json) {
@@ -27,6 +29,9 @@ class RouteFileParser {
 
 	/** The line as a bare GeoJSON LineString with longitude and latitude only. */
 	String parse(byte[] file) {
+		if (file.length > MAX_BYTES) {
+			throw new CmsRuleException("File tuyến đường tối đa 1 MB.");
+		}
 		JsonNode line;
 		try {
 			line = findLine(json.readTree(file));

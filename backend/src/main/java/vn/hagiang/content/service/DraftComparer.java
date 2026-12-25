@@ -31,7 +31,9 @@ class DraftComparer {
 			Map.entry("checkedAt", "Ngày kiểm tra"), Map.entry("checkDueAt", "Nhắc kiểm tra lại"),
 			Map.entry("sections", "Mục thông tin"), Map.entry("key", "Loại"), Map.entry("headingVi", "Tiêu đề (Việt)"),
 			Map.entry("headingEn", "Tiêu đề (Anh)"), Map.entry("bodyVi", "Nội dung (Việt)"), Map.entry("bodyEn", "Nội dung (Anh)"),
-			Map.entry("faqs", "Hỏi đáp"), Map.entry("questionVi", "Câu hỏi (Việt)"), Map.entry("questionEn", "Câu hỏi (Anh)"),
+			Map.entry("photos", "Ảnh"), Map.entry("mediaId", "File ảnh"), Map.entry("altVi", "Mô tả (Việt)"),
+			Map.entry("altEn", "Mô tả (Anh)"), Map.entry("captionVi", "Chú thích (Việt)"), Map.entry("captionEn", "Chú thích (Anh)"),
+			Map.entry("illustrative", "Ảnh minh họa"), Map.entry("faqs", "Hỏi đáp"), Map.entry("questionVi", "Câu hỏi (Việt)"), Map.entry("questionEn", "Câu hỏi (Anh)"),
 			Map.entry("answerVi", "Trả lời (Việt)"), Map.entry("answerEn", "Trả lời (Anh)"), Map.entry("sourceIds", "Nguồn"),
 			Map.entry("regionId", "Khu vực"), Map.entry("localityId", "Làng"), Map.entry("lat", "Vĩ độ"), Map.entry("lng", "Kinh độ"),
 			Map.entry("place", "Địa điểm"), Map.entry("service", "Dịch vụ"), Map.entry("itinerary", "Lịch trình"),
@@ -83,7 +85,8 @@ class DraftComparer {
 		}
 		Map<UUID, String> names = contents.findNames(ids);
 		List<Change> changes = new ArrayList<>();
-		fields.forEach(field -> changes.add(new Change(field, readable(old.get(field), names), readable(now.get(field), names))));
+		fields.forEach(field -> changes.add(new Change(field, readable(old.get(field), names), readable(now.get(field), names),
+				photo(field, old.get(field), names), photo(field, now.get(field), names))));
 		return changes;
 	}
 
@@ -105,6 +108,15 @@ class DraftComparer {
 		else if (!node.isNull()) {
 			into.put(label, node.asString());
 		}
+	}
+
+	/** Two photos by one author read the same, so the reviewer gets to see them. */
+	private static UUID photo(String field, String value, Map<UUID, String> names) {
+		if (value == null || !field.endsWith(LABELS.get("mediaId"))) {
+			return null;
+		}
+		UUID id = UUID.fromString(value);
+		return names.containsKey(id) ? id : null;
 	}
 
 	private static void addId(Set<UUID> ids, String value) {

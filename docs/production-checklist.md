@@ -6,6 +6,7 @@ Câu hỏi chung: nếu dữ liệu lớn gấp 1.000 lần hoặc dịch vụ n
 
 **P0, không đạt thì không merge**
 
+- [ ] Đã chạy chấm chéo `/hg-cross-review`; mỗi phát hiện đã sửa hoặc ghi lý do để lại.
 - [ ] Không có secret trong code, log hoặc response. SQL dùng tham số.
 - [ ] Kiểm tra quyền trên đúng bản ghi, không chỉ kiểm tra đã đăng nhập.
 - [ ] API công khai lọc `PUBLISHED` ngay trong câu truy vấn.
@@ -18,7 +19,7 @@ Câu hỏi chung: nếu dữ liệu lớn gấp 1.000 lần hoặc dịch vụ n
 **P1, sửa trước khi deploy**
 
 - [ ] Log có mã request, không có thông tin cá nhân. Có metric cho lỗi và độ trễ.
-- [ ] Tắt êm (graceful shutdown), health check đúng, heap khớp giới hạn container.
+- [ ] Tắt êm (graceful shutdown), health check đúng, heap khớp giới hạn container (ảnh 64 triệu điểm dùng tới 1,4 GB, nên cấp backend 2 GB).
 - [ ] Rollback đã được nghĩ tới và ghi trong PR.
 
 **P2, có thể ghi nợ kỹ thuật**

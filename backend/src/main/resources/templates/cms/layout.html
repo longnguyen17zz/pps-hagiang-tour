@@ -15,6 +15,7 @@
       <th:block th:if="${me.has('EDITOR') or me.has('PUBLISHER')}">
         <a th:href="@{/cms/content}">Nội dung</a>
         <a th:href="@{/cms/sources}">Nguồn</a>
+        <a th:href="@{/cms/media}">Ảnh</a>
         <a th:href="@{/cms/regions}">Khu vực và làng</a>
         <a th:if="${me.has('PUBLISHER')}" th:href="@{/cms/reviews}">Chờ duyệt</a>
       </th:block>

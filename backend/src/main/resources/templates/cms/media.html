@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{cms/layout :: page(${item == null ? 'Tải ảnh lên' : 'Ảnh'}, ~{::section})}">
+<body>
+<section>
+  <div th:replace="~{cms/fields :: messages}"></div>
+  <p th:if="${existing}"><a th:href="@{/cms/media/{id}(id=${existing})}">Mở ảnh đã có</a></p>
+  <th:block th:if="${item != null}">
+    <img class="photo" th:src="@{/cms/media/{id}/file(id=${item.id})}" th:alt="${'Ảnh của ' + item.author}">
+    <p><span th:text="${'Bản gốc ' + item.width + ' × ' + item.height + '.'}">Kích thước</span>
+      Đồng ý của người trong ảnh: <span th:text="${item.consentStatus.label()}">Không cần</span>.</p>
+    <p class="warning" th:if="${item.expired(today)}">Ảnh đã hết quyền sử dụng và không được hiện ra công khai.</p>
+  </th:block>
+  <form method="post" class="narrow" th:attr="enctype=${item == null ? 'multipart/form-data' : null}"
+        th:action="${item == null} ? @{/cms/media} : @{/cms/media/{id}(id=${item.id})}">
+    <input type="hidden" name="version" th:if="${item != null}" th:value="${version}">
+    <label th:if="${item == null}"><span th:text="${'File JPEG hoặc PNG, tối đa ' + maxSize.toMegabytes() + ' MB'}">File</span>
+      <input type="file" name="file" accept="image/jpeg,image/png" th:data-max="${maxSize.toBytes()}" required></label>
+    <label th:replace="~{cms/fields :: input('Tác giả', '', 'author', ${m.author}, 'text')}"></label>
+    <label th:replace="~{cms/fields :: input('Giấy phép sử dụng', '', 'license', ${m.license}, 'text')}"></label>
+    <label th:replace="~{cms/fields :: input('Link gốc (không bắt buộc)', '', 'sourceUrl', ${m.sourceUrl}, 'url')}"></label>
+    <label th:replace="~{cms/fields :: input('Được dùng đến hết ngày (để trống nếu không có hạn)', '', 'licenseExpiresAt', ${m.licenseExpiresAt}, 'date')}"></label>
+    <label th:replace="~{cms/fields :: pick('Trong ảnh có người nhận ra được không', '', 'showsPeople', ${m.showsPeople}, ${yesNo})}"></label>
+    <label th:replace="~{cms/fields :: input('Mã hồ sơ đồng ý (để trống nếu chưa có đồng ý)', '', 'consentRef', ${m.consentRef}, 'text')}"></label>
+    <p class="hint">Chỉ ghi mã hồ sơ, không ghi thông tin cá nhân. Ảnh có người mà chưa có mã thì bài dùng ảnh không publish được.</p>
+    <button th:text="${item == null ? 'Tải lên' : 'Lưu'}">Lưu</button>
+  </form>
+  <th:block th:if="${item != null}">
+    <h2>Đang dùng ở</h2>
+    <p th:if="${usages.isEmpty()}">Chưa có bài nào.</p>
+    <ul><li th:each="u : ${usages}"><a th:href="@{/cms/content/{id}(id=${u.id})}" th:text="${u.title}">Bài</a></li></ul>
+    <form method="post" th:if="${usages.isEmpty()}" th:action="@{/cms/media/{id}/remove(id=${item.id})}" data-confirm="Xóa hẳn ảnh này?">
+      <button class="plain">Xóa ảnh</button></form>
+  </th:block>
+  <script th:src="@{/cms/assets/cms.js}" defer></script>
+</section>
+</body>
+</html>

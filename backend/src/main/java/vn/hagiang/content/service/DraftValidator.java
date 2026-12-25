@@ -13,6 +13,7 @@ import vn.hagiang.content.domain.ContentDraft;
 import vn.hagiang.content.domain.ContentDraft.Day;
 import vn.hagiang.content.domain.ContentDraft.Faq;
 import vn.hagiang.content.domain.ContentDraft.Month;
+import vn.hagiang.content.domain.ContentDraft.Photo;
 import vn.hagiang.content.domain.ContentDraft.Route;
 import vn.hagiang.content.domain.ContentDraft.Section;
 import vn.hagiang.content.domain.ContentDraft.Stop;
@@ -60,6 +61,13 @@ final class DraftValidator {
 			require(s.headingEn == null || s.bodyEn != null, "Mục thông tin có tiêu đề tiếng Anh thì cần nội dung tiếng Anh.");
 			max(SHORT, "Tiêu đề mục thông tin", s.headingVi, s.headingEn);
 			max(LONG, "Mục thông tin", s.bodyVi, s.bodyEn);
+		}
+		require(d.checkedAt == null || d.checkDueAt == null || d.checkDueAt.isAfter(d.checkedAt),
+				"Ngày nhắc kiểm tra lại phải sau ngày kiểm tra.");
+		require(d.photos.stream().noneMatch(p -> p.mediaId == null), "Chọn ảnh cho mọi dòng ảnh.");
+		require(d.photos.stream().map(p -> p.mediaId).distinct().count() == d.photos.size(), "Mỗi ảnh chỉ gắn một lần trong bài.");
+		for (Photo p : d.photos) {
+			max(SHORT, "Mô tả hoặc chú thích ảnh", p.altVi, p.altEn, p.captionVi, p.captionEn);
 		}
 		for (Faq f : d.faqs) {
 			require((f.questionVi == null) == (f.answerVi == null) && (f.questionEn == null) == (f.answerEn == null),
@@ -167,7 +175,7 @@ final class DraftValidator {
 	}
 
 	private void distance(BigDecimal km) {
-		require(km == null || km.signum() >= 0 && km.compareTo(new BigDecimal("99999.9")) <= 0, "Số km không hợp lệ.");
+		require(km == null || km.scale() == 1 && km.signum() >= 0 && km.compareTo(new BigDecimal("99999.9")) <= 0, "Số km không hợp lệ.");
 	}
 
 	private void range(String name, int least, Integer min, Integer max) {

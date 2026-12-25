@@ -19,9 +19,10 @@ flowchart LR
 ## Đã dựng
 
 - Backend Spring Boot 4.2, Java 21, chạy UTC. Mặc định từ chối mọi endpoint, chỉ mở health check. Lỗi không trả chi tiết nội bộ.
-- Flyway quản lý schema: `V1` bật PostGIS, `V2` tạo bảng nội dung, nguồn, media, duyệt, tài khoản CMS và nhật ký, `V3` bật `unaccent` để tìm không dấu, `V4` thêm `slug_redirect`. Hibernate chỉ đối chiếu schema.
+- Flyway quản lý schema: `V1` bật PostGIS, `V2` tạo bảng nội dung, nguồn, media, duyệt, tài khoản CMS và nhật ký, `V3` bật `unaccent` để tìm không dấu, `V4` thêm `slug_redirect`, `V5` chặn ảnh trùng, `V6` thêm số phiên bản cho ảnh để hai người không ghi đè nhau. Hibernate chỉ đối chiếu schema.
 - CMS tại `/cms` (Thymeleaf): đăng nhập, khóa khi sai nhiều lần, quản lý tài khoản, xem nhật ký. Phiên lưu ở Redis; đổi quyền, khóa hoặc đổi mật khẩu thì phiên cũ hết hiệu lực ở request kế tiếp.
-- CMS soạn nội dung: năm loại bài, nguồn, khu vực và làng, tìm và lọc, gửi duyệt và rút lại, xóa và lưu trữ. Mỗi lần lưu ghi một bản vào `content_revision`; bài đang publish thì bảng công khai không đổi cho đến khi bản sửa được duyệt. Markdown bị lọc HTML và ảnh trước khi hiển thị. Xem trước mới chỉ hiện nội dung, chưa theo giao diện trang công khai. Ảnh làm ở HG-06.
+- CMS soạn nội dung: năm loại bài, nguồn, khu vực và làng, tìm và lọc, gửi duyệt và rút lại, xóa và lưu trữ. Mỗi lần lưu ghi một bản vào `content_revision`; bài đang publish thì bảng công khai không đổi cho đến khi bản sửa được duyệt. Markdown bị lọc HTML và ảnh trước khi hiển thị. Xem trước mới chỉ hiện nội dung, chưa theo giao diện trang công khai.
+- Ảnh: file nằm trên đĩa ở `MEDIA_DIR` (volume `media-data`), gồm bản gốc, bản hiển thị tối đa 2048 px và ảnh nhỏ. Bản hiển thị được vẽ lại từ điểm ảnh nên không còn tọa độ và thông tin máy ảnh; bản gốc không được phục vụ qua web. Publish bị từ chối khi ảnh hết quyền, thiếu đồng ý hoặc thiếu mô tả. Mỗi lúc chỉ xử lý một ảnh; người chưa đăng nhập gửi file thì bị từ chối trước khi đọc. Trang chính CMS nhắc ảnh sắp hết quyền, ảnh đang công khai mà thiếu đồng ý và bài quá hạn kiểm tra. Ẩn ảnh hết quyền trên trang công khai (D-20) làm ở HG-07.
 - CMS duyệt: hàng chờ, so sánh với bản công khai, publish từng bài hoặc theo lô, trả bài, gỡ bài, khôi phục phiên bản. Đường dẫn từng công khai được giữ ở `slug_redirect` (D-19). Chưa có cache công khai nên chưa có bước xóa cache; HG-07 thêm cùng lúc với cache (UC-40).
 - Frontend Next.js 16 với một trang tạm, đặt `noindex` đến khi go-live.
 - Docker Compose cho dev; CI chạy test backend trên PostGIS và Redis thật.

@@ -192,6 +192,7 @@ public class ReviewService {
 
 	private List<String> dropMissing(ContentDraft draft) {
 		Set<UUID> ids = new HashSet<>(draft.sourceIds);
+		draft.photos.forEach(p -> ids.add(p.mediaId));
 		if (draft.localityId != null) {
 			ids.add(draft.localityId);
 		}
@@ -202,6 +203,9 @@ public class ReviewService {
 		List<String> lost = new ArrayList<>();
 		if (draft.sourceIds.removeIf(source -> !found.contains(source))) {
 			lost.add("Có nguồn đã bị xóa nên không còn gắn vào bài.");
+		}
+		if (draft.photos.removeIf(photo -> !found.contains(photo.mediaId))) {
+			lost.add("Có ảnh đã bị xóa nên không còn gắn vào bài.");
 		}
 		if (draft.localityId != null && !found.contains(draft.localityId)) {
 			draft.localityId = null;

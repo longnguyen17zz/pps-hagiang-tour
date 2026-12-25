@@ -7,8 +7,10 @@ RUN mvn -q -B package -DskipTests
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
-RUN useradd --system app
+RUN useradd --system app && mkdir -p /data/media && chown app /data/media
+ENV MEDIA_DIR=/data/media
 USER app
 COPY --from=build /app/target/backend-*.jar app.jar
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
+# The default is a quarter of the memory, too little for decoding a large photo.
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=50", "-jar", "app.jar"]

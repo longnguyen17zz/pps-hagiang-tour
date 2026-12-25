@@ -22,6 +22,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
+import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 import org.springframework.session.web.http.CookieSerializer;
 import org.springframework.session.web.http.DefaultCookieSerializer;
@@ -30,6 +31,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import vn.hagiang.cms.domain.CmsPrincipal;
 import vn.hagiang.cms.repository.CmsUserRepository;
 import vn.hagiang.cms.service.CmsLoginService;
+import vn.hagiang.config.UploadFilter;
 
 /** Everything under /cms. Visitor accounts (P1) get their own chain and cannot enter here. */
 @Configuration(proxyBeanMethods = false)
@@ -44,7 +46,7 @@ class CmsSecurityConfig {
 				.requestMatchers("/cms/users/**").hasRole("ADMIN")
 				.requestMatchers("/cms/audit/**").hasAnyRole("ADMIN", "PUBLISHER")
 				.requestMatchers("/cms/reviews/**").hasRole("PUBLISHER")
-				.requestMatchers("/cms/content/**", "/cms/sources/**", "/cms/regions/**").hasAnyRole("EDITOR", "PUBLISHER")
+				.requestMatchers("/cms/content/**", "/cms/sources/**", "/cms/regions/**", "/cms/media/**").hasAnyRole("EDITOR", "PUBLISHER")
 				.anyRequest().authenticated())
 			.authenticationProvider(new CmsAuthenticationProvider(logins))
 			.formLogin(form -> form.loginPage("/cms/login").usernameParameter("email").defaultSuccessUrl("/cms", true)
@@ -55,6 +57,7 @@ class CmsSecurityConfig {
 				.contentSecurityPolicy(csp -> csp.policyDirectives(
 						"default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"))
 				.referrerPolicy(referrer -> referrer.policy(ReferrerPolicy.SAME_ORIGIN)))
+			.addFilterBefore(new UploadFilter("/cms/login"), CsrfFilter.class)
 			.addFilterBefore(new StaleSessionFilter(users), AuthorizationFilter.class);
 		return http.build();
 	}

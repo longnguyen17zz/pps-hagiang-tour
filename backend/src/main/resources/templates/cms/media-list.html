@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{cms/layout :: page('Ảnh', ~{::section})}">
+<body>
+<section>
+  <div th:replace="~{cms/fields :: messages}"></div>
+  <p><a class="button" th:href="@{/cms/media/new}">Tải ảnh lên</a></p>
+  <form method="get" th:action="@{/cms/media}" class="filters">
+    <label>Tác giả, giấy phép hoặc mô tả <input name="q" th:value="${f.q}"></label>
+    <label th:replace="~{cms/fields :: pick('Cần xử lý', '', 'need', ${f.need}, ${needs})}"></label>
+    <button>Lọc</button></form>
+  <p th:if="${rows.isEmpty()}">Không có ảnh nào.</p>
+  <ul class="photos">
+    <li th:each="m : ${rows}"><a th:href="@{/cms/media/{id}(id=${m.id})}">
+      <img class="thumb" loading="lazy" alt="" th:src="@{/cms/media/{id}/file(id=${m.id},thumb=true)}">
+      <span th:text="${m.author}">Tác giả</span></a>
+      <small th:text="${m.license}">Giấy phép</small>
+      <small class="error" th:if="${m.expired(today)}">Hết quyền</small>
+      <small class="error" th:if="${m.consentStatus.name() == 'MISSING'}">Chưa có đồng ý</small></li></ul>
+  <nav aria-label="Phân trang">
+    <a th:if="${page > 0}" th:href="@{/cms/media(q=${f.q},need=${f.need},page=${page - 1})}">Trang trước</a>
+    <a th:if="${hasNext}" th:href="@{/cms/media(q=${f.q},need=${f.need},page=${page + 1})}">Trang sau</a></nav>
+</section>
+<div th:fragment="picker">
+  <p th:if="${rows.isEmpty()}">Không có ảnh nào.</p>
+  <div class="photos">
+    <button type="button" class="plain" data-act="choose" th:each="m : ${rows}" th:data-id="${m.id}">
+      <img class="thumb" loading="lazy" alt="" th:src="@{/cms/media/{id}/file(id=${m.id},thumb=true)}">
+      <span th:text="${m.author}">Tác giả</span>
+      <small th:if="${m.expired(today)}">Hết quyền</small><small th:if="${m.consentStatus.name() == 'MISSING'}">Chưa có đồng ý</small></button>
+  </div>
+  <p class="actions"><button type="button" class="plain" data-act="page" th:if="${page > 0}" th:data-page="${page - 1}">Trang trước</button>
+    <button type="button" class="plain" data-act="page" th:if="${hasNext}" th:data-page="${page + 1}">Trang sau</button></p>
+</div>
+</body>
+</html>

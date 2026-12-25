@@ -2,6 +2,7 @@ package vn.hagiang.content.repository;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.Collection;
 import java.util.HashMap;
@@ -20,6 +21,7 @@ import vn.hagiang.content.dto.ContentFilter;
 import vn.hagiang.content.dto.ContentItem;
 import vn.hagiang.content.dto.ContentRow;
 import vn.hagiang.content.dto.Option;
+import vn.hagiang.content.dto.OverdueRow;
 import vn.hagiang.content.dto.ReviewRow;
 import vn.hagiang.content.dto.Usage;
 import vn.hagiang.content.dto.VersionRow;
@@ -94,8 +96,11 @@ public class ContentRepository {
 				    and r.locale = t.locale and r.kind = t.kind and r.old_slug = t.slug""").param(id).update();
 	}
 
+	/** clock_timestamp: a save that waited for a publish to finish must not look older than that publish. */
 	public void insertRevision(UUID id, int version, String snapshot, UUID author) {
-		jdbc.sql("insert into content_revision (content_id, version, snapshot, created_by) values (?, ?, cast(? as jsonb), ?)")
+		jdbc.sql("""
+				insert into content_revision (content_id, version, snapshot, created_by, created_at)
+				values (?, ?, cast(? as jsonb), ?, clock_timestamp())""")
 			.params(id, version, snapshot, author).update();
 	}
 
@@ -164,6 +169,7 @@ public class ContentRepository {
 					select id, title from source where id in (:ids)
 					union all select id, name_vi from region where id in (:ids)
 					union all select id, name_vi from locality where id in (:ids)
+					union all select id, 'Ảnh của ' || author || ', ' || license from media_asset where id in (:ids)
 					union all select p.content_id, coalesce(vi.title, en.title) from place p
 					    left join translation vi on vi.content_id = p.content_id and vi.locale = 'vi'
 					    left join translation en on en.content_id = p.content_id and en.locale = 'en'
@@ -208,6 +214,7 @@ public class ContentRepository {
 				left join translation en on en.content_id = c.id and en.locale = 'en'
 				where c.id <> :id and (
 				    exists (select 1 from content_source x where x.content_id = c.id and x.source_id = :id)
+				    or exists (select 1 from media_usage x where x.content_id = c.id and x.media_id = :id)
 				    or exists (select 1 from place x where x.content_id = c.id and x.locality_id = :id)
 				    or exists (select 1 from service_listing x where x.content_id = c.id and x.locality_id = :id)
 				    or exists (select 1 from itinerary_day d join itinerary_stop s on s.day_id = d.id
@@ -225,6 +232,16 @@ public class ContentRepository {
 				left join translation en on en.content_id = c.id and en.locale = 'en'
 				where c.status <> 'ARCHIVED' order by r.sort_order, label""")
 			.query((rs, row) -> new Option(rs.getString("id"), rs.getString("label"))).list();
+	}
+
+	/** FR-CMS-04, UC-27: only items that set a date (D-12). */
+	public List<OverdueRow> findOverdue(LocalDate today, int limit) {
+		return jdbc.sql("""
+				select c.id, coalesce(vi.title, en.title) as title, c.checked_at, c.check_due_at from content_item c
+				left join translation vi on vi.content_id = c.id and vi.locale = 'vi'
+				left join translation en on en.content_id = c.id and en.locale = 'en'
+				where c.status = 'PUBLISHED' and c.check_due_at < ? order by c.check_due_at, c.id limit ?""")
+			.params(today, limit).query(OverdueRow.class).list();
 	}
 
 	/** UC-23 A2. */

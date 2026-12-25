@@ -3,7 +3,26 @@
 <body>
 <section>
   <p>Vai trò của bạn: <span th:each="role, i : ${me.roles}" th:text="${role} + (${i.last} ? '' : ', ')">EDITOR</span>.</p>
-  <p class="hint">Phần quản lý ảnh đang được xây dựng.</p>
+  <th:block th:if="${photos != null}">
+    <h2>Ảnh cần xử lý quyền</h2>
+    <p th:if="${photos.isEmpty()}" th:text="${'Không có ảnh nào hết quyền trong ' + reminderDays + ' ngày tới hoặc đang công khai mà thiếu đồng ý.'}">Không có</p>
+    <div class="scroll" th:unless="${photos.isEmpty()}"><table>
+      <thead><tr><th>Ảnh</th><th>Tác giả</th><th>Hết quyền</th><th>Đồng ý của người trong ảnh</th><th>Đang công khai</th></tr></thead>
+      <tbody><tr th:each="m : ${photos}">
+        <td><a th:href="@{/cms/media/{id}(id=${m.id})}"><img class="thumb" th:src="@{/cms/media/{id}/file(id=${m.id},thumb=true)}" th:alt="${'Ảnh của ' + m.author}"></a></td>
+        <td th:text="${m.author}">Tác giả</td>
+        <td th:text="${m.licenseExpiresAt == null ? 'Không có hạn' : #temporals.format(m.licenseExpiresAt, 'dd/MM/yyyy') + (m.expired(today) ? ', đã hết' : '')}">Ngày</td>
+        <td th:text="${m.consentStatus.label()}">Có</td>
+        <td th:text="${m.live ? 'Có' : 'Không'}">Có</td></tr></tbody></table></div>
+    <h2>Bài quá hạn kiểm tra</h2>
+    <p th:if="${overdue.isEmpty()}">Không có bài nào quá hạn.</p>
+    <div class="scroll" th:unless="${overdue.isEmpty()}"><table>
+      <thead><tr><th>Bài</th><th>Kiểm tra lần cuối</th><th>Hạn kiểm tra lại</th></tr></thead>
+      <tbody><tr th:each="o : ${overdue}">
+        <td><a th:href="@{/cms/content/{id}(id=${o.id})}" th:text="${o.title}">Bài</a></td>
+        <td th:text="${#temporals.format(o.checkedAt, 'dd/MM/yyyy')}">Ngày</td>
+        <td th:text="${#temporals.format(o.checkDueAt, 'dd/MM/yyyy')}">Ngày</td></tr></tbody></table></div>
+  </th:block>
 </section>
 </body>
 </html>

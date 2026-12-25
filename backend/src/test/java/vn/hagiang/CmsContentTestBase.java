@@ -177,4 +177,22 @@ abstract class CmsContentTestBase {
 		return both;
 	}
 
+	interface Steps {
+
+		void run() throws Exception;
+
+	}
+
+	/** Runs the steps in another person's session. */
+	void as(Cookie person, Steps steps) throws Exception {
+		Cookie before = editor;
+		editor = person;
+		try {
+			steps.run();
+		}
+		finally {
+			editor = before;
+		}
+	}
+
 }

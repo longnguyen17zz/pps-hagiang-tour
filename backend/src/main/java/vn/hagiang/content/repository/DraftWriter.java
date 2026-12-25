@@ -17,6 +17,7 @@ import vn.hagiang.content.domain.ContentDraft;
 import vn.hagiang.content.domain.ContentDraft.Day;
 import vn.hagiang.content.domain.ContentDraft.Faq;
 import vn.hagiang.content.domain.ContentDraft.Month;
+import vn.hagiang.content.domain.ContentDraft.Photo;
 import vn.hagiang.content.domain.ContentDraft.Route;
 import vn.hagiang.content.domain.ContentDraft.Section;
 import vn.hagiang.content.domain.ContentDraft.Stop;
@@ -41,7 +42,7 @@ public class DraftWriter {
 	/** @return false when the region already has another introduction */
 	public boolean write(UUID id, Kind kind, ContentDraft d, List<List<LocalTime>> departures) {
 		update("update content_item set checked_at = ?, check_due_at = ? where id = ?", d.checkedAt, d.checkDueAt, id);
-		for (String table : List.of("translation", "content_section", "faq_item", "content_source")) {
+		for (String table : List.of("translation", "content_section", "faq_item", "content_source", "media_usage")) {
 			update("delete from " + table + " where content_id = ?", id);
 		}
 		translation(id, kind, "vi", d.vi);
@@ -49,6 +50,7 @@ public class DraftWriter {
 		sections(id, d.sections);
 		faqs(id, d.faqs);
 		d.sourceIds.forEach(source -> update("insert into content_source (content_id, source_id) values (?, ?)", id, source));
+		photos(id, d.photos);
 		switch (kind) {
 			case REGION -> {
 				update("update region set content_id = null where content_id = ? and id <> ?", id, d.regionId);
@@ -101,6 +103,16 @@ public class DraftWriter {
 		if (question != null) {
 			update("insert into faq_item (content_id, locale, position, question, answer) values (?, ?, ?, ?, ?)", id, locale,
 					position, question, answer);
+		}
+	}
+
+	private void photos(UUID id, List<Photo> photos) {
+		int position = 0;
+		for (Photo p : photos) {
+			update("""
+					insert into media_usage (content_id, media_id, position, alt_vi, alt_en, caption_vi, caption_en, is_illustrative)
+					values (?, ?, ?, ?, ?, ?, ?, ?)""", id, p.mediaId, ++position, p.altVi, p.altEn, p.captionVi, p.captionEn,
+					p.illustrative);
 		}
 	}
 

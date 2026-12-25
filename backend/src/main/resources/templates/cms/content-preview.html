@@ -21,6 +21,11 @@
         <dd th:text="${(s.priceMin ?: '') + ' – ' + (s.priceMax ?: '') + ' ' + s.priceUnit.label()}">Giá</dd></th:block>
       <dt>Tình trạng</dt><dd th:text="${s.operatingStatus.label()}">Chưa xác nhận</dd>
     </dl>
+    <figure th:each="p : ${photos}" th:with="m=${media.get(p.mediaId)}">
+      <img th:src="@{/cms/media/{id}/file(id=${m.id})}" th:alt="${vi ? p.altVi : p.altEn}" th:width="${m.width}" th:height="${m.height}" loading="lazy">
+      <figcaption><span th:if="${p.illustrative}" th:text="${vi ? 'Ảnh minh họa. ' : 'Illustration. '}">Ảnh minh họa.</span>
+        <span th:text="${vi ? p.captionVi : p.captionEn}">Chú thích</span>
+        <span th:text="${(vi ? 'Ảnh: ' : 'Photo: ') + m.author + ', ' + m.license}">Ảnh: tác giả</span></figcaption></figure>
     <div th:utext="${body}">Nội dung đã lọc</div>
     <section th:each="d, i : ${draft.itinerary == null ? {} : draft.itinerary.days}">
       <h3 th:text="${(vi ? 'Ngày ' : 'Day ') + i.count + ((vi ? d.titleVi : d.titleEn) == null ? '' : ': ' + (vi ? d.titleVi : d.titleEn))}">Ngày 1</h3>
