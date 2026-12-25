@@ -8,7 +8,7 @@ const text = Be_Vietnam_Pro({ subsets: ["latin", "vietnamese"], weight: ["400", 
 
 export const metadata: Metadata = {
   title: "Hà Giang Atlas",
-  description: "Bản đồ và cẩm nang Hà Giang, đang được xây dựng.",
+  description: "Bản đồ và cẩm nang Hà Giang, đang được xây dựng. Map and guide to Hà Giang, under construction.",
   // Keep every environment out of search engines until go-live (gate G9).
   robots: { index: false, follow: false },
 };

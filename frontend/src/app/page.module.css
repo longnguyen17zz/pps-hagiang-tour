@@ -1,12 +1,12 @@
 .main {
   min-height: 100svh;
   display: grid;
+  grid-template-rows: auto 1fr;
   color: #cfe5df;
   background: #0a2f2e;
 }
 
 .brand {
-  position: absolute;
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -25,8 +25,12 @@
   margin: 0.25rem 0;
 }
 
-.about .tagline {
+.about .tagline:lang(en) {
   margin-bottom: 1.5rem;
+  font-size: 1.125rem;
+}
+
+.about .tagline {
   color: #f4faf8;
   font-size: clamp(1.125rem, 2.4vw, 1.75rem);
 }

@@ -38,8 +38,12 @@ export function ShatterTitle({ children, accent = "#f7c52b", shade = "#5fb3a3", 
 
     const show = (active: boolean) => (area.dataset.state = active ? "glass" : "text");
 
+    const hiddenByCss = () => /^(transparent|rgba\(.*, 0\))$/.test(getComputedStyle(text).color);
+
     function build() {
       if (gone) return;
+      // A slow connection: the text is already being read, so do not hide it for an entrance.
+      if (!hiddenByCss()) introduced = true;
       engine?.destroy();
       engine = null;
       show(false);
@@ -78,11 +82,12 @@ export function ShatterTitle({ children, accent = "#f7c52b", shade = "#5fb3a3", 
       build();
     });
     const seen = new IntersectionObserver(
-      ([entry]) => {
-        visible = entry.isIntersecting;
+      (entries) => {
+        visible = entries[entries.length - 1].isIntersecting;
         start();
       },
-      { threshold: 0.35 },
+      // Not a share of the headline: a tall one on a short screen would never reach it.
+      { rootMargin: "0px 0px -10% 0px" },
     );
     void document.fonts.ready.then(() => {
       if (gone) return;

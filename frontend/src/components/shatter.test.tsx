@@ -34,8 +34,8 @@ test("pieces are irregular, and the same every time", () => {
   expect(new Set(cells.map((cell) => cell.length)).size).toBeGreaterThan(2);
 });
 
-/** jsdom has no canvas and no observers, like a very old browser. */
-test("the headline is real, visible text without canvas support", () => {
+/** jsdom has no observers, like a very old browser. */
+test("the headline is real, text in browsers without observers", () => {
   const { container } = render(<ShatterTitle below={<p>TEST below</p>}>TEST Hà Giang</ShatterTitle>);
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("TEST Hà Giang");
   expect(screen.getByText("TEST below")).toBeTruthy();

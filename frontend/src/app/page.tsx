@@ -13,6 +13,9 @@ export default function Home() {
         below={
           <div className={styles.about}>
             <p className={styles.tagline}>Bản đồ và cẩm nang Hà Giang</p>
+            <p className={styles.tagline} lang="en">
+              Map and guide to Hà Giang
+            </p>
             <p>Trang đang được xây dựng.</p>
             <p lang="en">This site is under construction.</p>
           </div>

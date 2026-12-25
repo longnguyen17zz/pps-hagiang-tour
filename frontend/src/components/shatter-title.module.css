@@ -19,8 +19,8 @@
   cursor: default;
 }
 
-/* Phones: two large lines instead of one small one. */
-@media (max-width: 40rem) {
+/* Upright phones: two large lines instead of one small one. */
+@media (max-width: 40rem) and (orientation: portrait) {
   .heading {
     font-size: 19vw;
     line-height: 1.05;
