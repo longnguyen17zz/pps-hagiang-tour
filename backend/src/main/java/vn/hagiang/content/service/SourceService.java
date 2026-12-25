@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,6 +15,7 @@ import vn.hagiang.cms.domain.CmsNotFoundException;
 import vn.hagiang.cms.domain.CmsPrincipal;
 import vn.hagiang.cms.domain.CmsRuleException;
 import vn.hagiang.cms.service.AuditService;
+import vn.hagiang.common.PublicDataChanged;
 import vn.hagiang.content.domain.Codes.SourceType;
 import vn.hagiang.content.dto.SourceForm;
 import vn.hagiang.content.dto.SourceRow;
@@ -35,10 +37,13 @@ public class SourceService {
 
 	private final AuditService audit;
 
-	SourceService(SourceRepository sources, ContentRepository contents, AuditService audit) {
+	private final ApplicationEventPublisher events;
+
+	SourceService(SourceRepository sources, ContentRepository contents, AuditService audit, ApplicationEventPublisher events) {
 		this.sources = sources;
 		this.contents = contents;
 		this.audit = audit;
+		this.events = events;
 	}
 
 	public List<SourceRow> search(String q, int page) {
@@ -77,6 +82,7 @@ public class SourceService {
 		SourceForm before = get(id);
 		sources.update(id, form);
 		audit.record(actor.id(), "SOURCE_CHANGED", ENTITY, id, summary(before), summary(form));
+		events.publishEvent(new PublicDataChanged());
 	}
 
 	/** UC-25 A2. */

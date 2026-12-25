@@ -130,6 +130,10 @@ Ràng buộc ở DB: `PUBLISHED` thì phải có `checked_at`, `reviewed_by` và
 
 `operating_status` nhận `UNKNOWN` (mặc định), `REPORTED_OPEN`, `REPORTED_CLOSED`. Đây là tình trạng hoạt động tại ngày kiểm tra, không phải tình trạng còn chỗ.
 
+## View cho trang công khai
+
+`public_item`, `public_region`, `public_locality`, `public_photo` (V7) chỉ chứa bài `PUBLISHED`, bản dịch `is_ready` và ảnh còn quyền, đủ đồng ý. API công khai chỉ đọc nội dung qua các view này. Đổi hoặc xóa cột mà view dùng thì phải tạo lại view trong cùng migration.
+
 ## source và media_asset
 
 | Bảng | Trường | Ghi chú |

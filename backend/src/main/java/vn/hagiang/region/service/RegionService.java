@@ -6,6 +6,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,6 +15,7 @@ import vn.hagiang.cms.domain.CmsNotFoundException;
 import vn.hagiang.cms.domain.CmsPrincipal;
 import vn.hagiang.cms.domain.CmsRuleException;
 import vn.hagiang.cms.service.AuditService;
+import vn.hagiang.common.PublicDataChanged;
 import vn.hagiang.content.domain.GeoArea;
 import vn.hagiang.content.domain.Slugs;
 import vn.hagiang.content.dto.Usage;
@@ -33,10 +35,13 @@ public class RegionService {
 
 	private final AuditService audit;
 
-	RegionService(RegionRepository regions, ContentService contents, AuditService audit) {
+	private final ApplicationEventPublisher events;
+
+	RegionService(RegionRepository regions, ContentService contents, AuditService audit, ApplicationEventPublisher events) {
 		this.regions = regions;
 		this.contents = contents;
 		this.audit = audit;
+		this.events = events;
 	}
 
 	public List<RegionRow> regions() {
@@ -61,6 +66,7 @@ public class RegionService {
 		RegionRow before = region(id);
 		regions.updateLocation(id, lat, lng);
 		audit.record(actor.id(), "REGION_CHANGED", "region", id, position(before.lat(), before.lng()), position(lat, lng));
+		events.publishEvent(new PublicDataChanged());
 	}
 
 	@Transactional
@@ -84,6 +90,7 @@ public class RegionService {
 		regions.updateLocality(id, form);
 		audit.record(actor.id(), "LOCALITY_CHANGED", "locality", id,
 				summary(new LocalityForm(b.nameVi(), b.nameEn(), b.lat(), b.lng(), b.loopKm())), summary(form));
+		events.publishEvent(new PublicDataChanged());
 	}
 
 	/** UC-26 A1. */

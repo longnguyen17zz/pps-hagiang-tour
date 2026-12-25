@@ -18,7 +18,7 @@ Kiến trúc: [docs/system-design.md](docs/system-design.md). Mục lục tài l
 Cần Docker. Muốn chạy từng service ngoài Docker thì cần thêm Node (xem `frontend/.nvmrc`) và JDK 21.
 
 ```bash
-cp .env.example .env      # điền DB_PASSWORD và REDIS_PASSWORD
+cp .env.example .env      # điền DB_PASSWORD, REDIS_PASSWORD và INTERNAL_API_SECRET
 docker compose up -d --build
 ```
 
