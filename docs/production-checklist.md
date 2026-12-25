@@ -48,3 +48,5 @@ Chỉ đánh dấu đạt khi có bằng chứng (link CI, log hoặc ảnh ch�
 | 13 | Diễn tập rollback trên staging | Chưa test | |
 | 14 | Đã tra cứu tên miền và nhãn hiệu cho "Hà Giang Atlas" (D-24) | Chưa làm | |
 | 15 | LCP trên mobile đạt NFR-PERF-01, đo khi hiệu ứng tiêu đề đang bật | Chưa đo | |
+| 16 | Nginx gửi đúng `Host`, `X-Forwarded-Proto` và nối IP người đọc vào cuối `X-Forwarded-For`; chặn `/api/internal/` từ ngoài. Thiếu IP thì mọi người đọc dùng chung một hạn mức API | Chưa làm (HG-11) | |
+| 17 | `INTERNAL_API_SECRET` đặt giống nhau ở backend và web; publish thử một bài thấy trang công khai đổi ngay | Chưa làm (HG-11) | |

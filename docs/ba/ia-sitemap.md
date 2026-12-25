@@ -1,6 +1,6 @@
 # Kiến trúc thông tin và sitemap
 
-**Trạng thái: DRAFT, chờ PO duyệt**
+**Trạng thái: đã được PO duyệt ngày 2026-12-25 ([D-31](decisions.md)).**
 
 ## Sitemap
 

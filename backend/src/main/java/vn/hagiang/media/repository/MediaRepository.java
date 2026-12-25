@@ -42,6 +42,12 @@ public class MediaRepository {
 		return ids.isEmpty() ? List.of() : jdbc.sql(ROW + "where m.id in (:ids)").param("ids", ids).query(MediaRow.class).list();
 	}
 
+	public boolean isPublic(UUID id) {
+		return jdbc.sql("""
+				select exists (select 1 from public_photo p join public_item i on i.id = p.content_id and i.locale = p.locale
+				               where p.id = ?)""").param(id).query(Boolean.class).single();
+	}
+
 	public Optional<UUID> findByChecksum(String checksum) {
 		return jdbc.sql("select id from media_asset where checksum = ?").param(checksum).query(UUID.class).optional();
 	}

@@ -112,7 +112,7 @@ Quy tắc chung cho mọi use case trong phần này:
 **Tình huống:** người chưa biết gì về Hà Giang cần chỗ bắt đầu.
 
 1. Mở `/`; hệ thống chuyển tới `/en` hoặc `/vi` theo ngôn ngữ trình duyệt.
-2. Trang chủ hiện: 7 khu vực theo thứ tự đường đi, lịch trình theo số ngày, bài cẩm nang cần đọc trước khi đi.
+2. Trang chủ hiện: 7 khu vực theo thứ tự đường đi, lịch trình theo số ngày, bài cẩm nang cần đọc trước khi đi (giấy phép, bằng lái, an toàn, [D-27](decisions.md)).
 3. Người đọc chọn một khu vực (UC-11), lịch trình (UC-02) hoặc bài cẩm nang (UC-14).
 
 - **A1** Một mục chưa có nội dung publish: ẩn cả mục đó.
@@ -148,7 +148,7 @@ Quy tắc chung cho mọi use case trong phần này:
 - **A1** Khu vực chưa có bài giới thiệu được publish: trang trả 404, trang chủ và menu không có liên kết tới đó.
 - **A2** Một phần chưa có dữ liệu: ẩn phần đó và mục tương ứng trong mục lục.
 
-**Quy tắc:** số chỗ ở và quán ăn đếm từ dữ liệu đã publish, không nhập tay.
+**Quy tắc:** số chỗ ở và quán ăn đếm từ dữ liệu đã publish, không nhập tay, không tính nơi được báo đã đóng cửa ([D-28](decisions.md)).
 
 ### UC-01: Tra cứu địa điểm
 
@@ -156,7 +156,7 @@ Quy tắc chung cho mọi use case trong phần này:
 2. Lọc theo khu vực và loại (điểm ngắm cảnh, làng, chợ, đèo, hang, di sản).
 3. Hệ thống hiện kết quả có phân trang, bộ lọc nằm trên URL để gửi được cho người khác.
 4. Mở chi tiết: mô tả, ảnh, thời gian tham quan, mẹo, giờ mở cửa và phí nếu có, vị trí trên bản đồ, nguồn, ngày kiểm tra.
-5. Xem địa điểm và dịch vụ ở gần.
+5. Xem địa điểm và dịch vụ ở gần, trong 20 km ([D-29](decisions.md)).
 
 - **A1** Không có kết quả: báo rõ và gợi ý bỏ bớt bộ lọc.
 - **A2** Nội dung đã unpublish hoặc không tồn tại: trả 404, không nói nội dung từng tồn tại.
@@ -173,7 +173,7 @@ Quy tắc chung cho mọi use case trong phần này:
 
 - **A1** Bản đồ không tải được: hiện danh sách điểm dừng theo thứ tự và thông báo ngắn.
 - **A2** Lịch trình chưa có dữ liệu tuyến: chỉ hiện điểm dừng, không tự vẽ đường nối.
-- **A3** Một điểm dừng bị unpublish: vẫn giữ thứ tự, bỏ liên kết tới điểm đó.
+- **A3** Một điểm dừng bị unpublish: vẫn giữ thứ tự và tên, bỏ liên kết tới điểm đó ([D-26](decisions.md)).
 
 ### UC-15: Khám phá bản đồ
 

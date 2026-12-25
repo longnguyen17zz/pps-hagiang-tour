@@ -18,6 +18,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.core.io.Resource;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
@@ -30,6 +31,8 @@ import vn.hagiang.cms.domain.CmsNotFoundException;
 import vn.hagiang.cms.domain.CmsPrincipal;
 import vn.hagiang.cms.domain.CmsRuleException;
 import vn.hagiang.cms.service.AuditService;
+import vn.hagiang.common.NotPublicException;
+import vn.hagiang.common.PublicDataChanged;
 import vn.hagiang.content.dto.Usage;
 import vn.hagiang.content.service.ContentService;
 import vn.hagiang.media.domain.DuplicatePhotoException;
@@ -60,6 +63,8 @@ public class MediaService {
 
 	private final AuditService audit;
 
+	private final ApplicationEventPublisher events;
+
 	private final TransactionTemplate transaction;
 
 	private final DataSize maxSize;
@@ -72,13 +77,14 @@ public class MediaService {
 	private final Duration queueWait = Duration.ofSeconds(30);
 
 	MediaService(MediaRepository media, MediaStorage storage, ImageProcessor images, ContentService contents, AuditService audit,
-			TransactionTemplate transaction, @Value("${media.max-size}") DataSize maxSize,
+			ApplicationEventPublisher events, TransactionTemplate transaction, @Value("${media.max-size}") DataSize maxSize,
 			@Value("${media.expiry-reminder-days}") int reminderDays) {
 		this.media = media;
 		this.storage = storage;
 		this.images = images;
 		this.contents = contents;
 		this.audit = audit;
+		this.events = events;
 		this.transaction = transaction;
 		this.maxSize = maxSize;
 		this.reminderDays = reminderDays;
@@ -117,6 +123,15 @@ public class MediaService {
 	/** A copy without location or camera data. */
 	public Resource file(UUID id, boolean thumb) {
 		return storage.open(get(id).id(), thumb);
+	}
+
+	/** D-20: only while a published item shows it and its rights allow it, asked every time. */
+	public Resource publicFile(UUID id, boolean thumb) {
+		Resource file = storage.open(id, thumb);
+		if (!media.isPublic(id) || !file.exists()) {
+			throw new NotPublicException();
+		}
+		return file;
 	}
 
 	/** Reading the picture takes seconds, so only the insert runs in a transaction. */
@@ -184,6 +199,7 @@ public class MediaService {
 			Map<String, Object> after = summary(form);
 			after.put("also_changed", unnamedChanges(before, form));
 			audit.record(actor.id(), "MEDIA_CHANGED", ENTITY, id, summary(before), after);
+			events.publishEvent(new PublicDataChanged());
 		});
 	}
 

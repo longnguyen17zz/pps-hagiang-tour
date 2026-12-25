@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -16,6 +17,7 @@ import vn.hagiang.cms.domain.CmsNotFoundException;
 import vn.hagiang.cms.domain.CmsPrincipal;
 import vn.hagiang.cms.domain.CmsRuleException;
 import vn.hagiang.cms.service.AuditService;
+import vn.hagiang.common.PublicDataChanged;
 import vn.hagiang.content.domain.Codes.Status;
 import vn.hagiang.content.domain.ContentDraft;
 import vn.hagiang.content.dto.BatchResult;
@@ -26,9 +28,8 @@ import vn.hagiang.content.dto.ReviewRow;
 import vn.hagiang.content.repository.ContentRepository;
 
 /**
- * UC-04 and UC-05: the only code that changes what the public sees. There is no
- * public cache yet; HG-07, which adds it, has to clear it after publish and
- * unpublish commit (UC-40).
+ * UC-04 and UC-05: the only code that changes which content the public sees. Rights of photos,
+ * sources and regions are changed in their own services. All of them report it (UC-40).
  */
 @Service
 public class ReviewService {
@@ -45,14 +46,17 @@ public class ReviewService {
 
 	private final AuditService audit;
 
+	private final ApplicationEventPublisher events;
+
 	private final TransactionTemplate transaction;
 
 	ReviewService(ContentRepository contents, ContentService drafts, DraftComparer comparer, AuditService audit,
-			TransactionTemplate transaction) {
+			ApplicationEventPublisher events, TransactionTemplate transaction) {
 		this.contents = contents;
 		this.drafts = drafts;
 		this.comparer = comparer;
 		this.audit = audit;
+		this.events = events;
 		this.transaction = transaction;
 	}
 
@@ -119,6 +123,7 @@ public class ReviewService {
 		contents.archive(id);
 		audit.record(actor.id(), "CONTENT_UNPUBLISHED", ContentService.ENTITY, id, Map.of("status", item.status()),
 				Map.of("status", Status.ARCHIVED, "reason", reason));
+		events.publishEvent(new PublicDataChanged());
 	}
 
 	/**
@@ -163,6 +168,7 @@ public class ReviewService {
 		UUID submitter = contents.decideReview(id, true, actor.id(), null, batch);
 		audit.record(actor.id(), "CONTENT_PUBLISHED", ContentService.ENTITY, id, Map.of("status", item.status()),
 				Map.of("status", Status.PUBLISHED, "version", version, "submitted_by", submitter));
+		events.publishEvent(new PublicDataChanged());
 	}
 
 	/** UC-04 A3. The version is what the reviewer looked at. */

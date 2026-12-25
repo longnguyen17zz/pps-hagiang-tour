@@ -13,6 +13,9 @@ spring:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
       password: ${REDIS_PASSWORD:}
+      # Without this a request waits a minute when Redis does not answer.
+      connect-timeout: 2s
+      timeout: 2s
   jpa:
     open-in-view: false
     hibernate:
@@ -42,8 +45,25 @@ media:
   max-size: 50MB # D-23
   expiry-reminder-days: 30 # D-23
 
+public-api:
+  cache-ttl: 10m # how long old data can stay when clearing fails
+  # Where to tell Next.js about changes, and the secret both sides share. Either one empty: not told.
+  revalidate-url: ${WEB_REVALIDATE_URL:}
+  internal-secret: ${INTERNAL_API_SECRET:}
+  retry-delay: 2s
+  # NFR-SEC-01, per address and minute
+  reads-per-minute: 300
+  search-per-minute: 30
+  photos-per-minute: 1000
+
 server:
+  # Takes the visitor's address from the proxy, and only when the proxy is on a private network.
+  forward-headers-strategy: native
   tomcat:
+    remoteip:
+      # The proxy sends the real Host; a visitor could forge these, and password links are built from them.
+      host-header: ""
+      port-header: ""
     # Reads the rest of a refused upload, so the browser shows our message instead of "connection reset".
     max-swallow-size: 100MB
     # A long itinerary sends a few thousand fields; Tomcat drops the request above its default of 1000.

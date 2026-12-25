@@ -40,6 +40,8 @@ services:
       CMS_COOKIE_SECURE: "false" # plain http on localhost
       CMS_BOOTSTRAP_ADMIN_EMAIL: ${CMS_BOOTSTRAP_ADMIN_EMAIL:-}
       CMS_BOOTSTRAP_ADMIN_PASSWORD: ${CMS_BOOTSTRAP_ADMIN_PASSWORD:-}
+      WEB_REVALIDATE_URL: http://frontend:3000/api/internal/revalidate
+      INTERNAL_API_SECRET: ${INTERNAL_API_SECRET:-}
     ports: ["127.0.0.1:8080:8080"]
     volumes: ["media-data:/data/media"]
     depends_on:
@@ -48,6 +50,8 @@ services:
 
   frontend:
     build: ./frontend
+    environment:
+      INTERNAL_API_SECRET: ${INTERNAL_API_SECRET:-}
     ports: ["127.0.0.1:3000:3000"]
 
 volumes:
